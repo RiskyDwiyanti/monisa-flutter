@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 
 import 'package:get/get.dart';
 import 'package:monisa/app/theme/app_colors.dart';
@@ -12,32 +11,12 @@ class SigninView extends GetView<SigninController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.Lychee,
+      backgroundColor: AppColors.bg,
       body: SizedBox(
         height: MediaQuery.of(context).size.height,
         width: double.infinity,
         child: Stack(
           children: [
-            // Background left
-            Positioned(
-              bottom: 0,
-              left: 0,
-              child: SvgPicture.asset(
-                'assets/images/Star 1.svg',
-                width: 255,
-              ),
-            ),
-
-            // Background right
-            Positioned(
-              top: 0,
-              right: 0,
-              child: SvgPicture.asset(
-                'assets/images/Star 2.svg',
-                width: 185,
-              ),
-            ),
-
             // Main content
             SafeArea(
               child: SingleChildScrollView(
@@ -67,7 +46,14 @@ class SigninView extends GetView<SigninController> {
                       decoration: BoxDecoration(
                         color: AppColors.white,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: AppColors.black),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.10),
+                            blurRadius: 10,
+                            spreadRadius: 0,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,7 +76,7 @@ class SigninView extends GetView<SigninController> {
                             height: 46,
                             child: Obx(() => ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.Tangerine,
+                                backgroundColor: AppColors.primary,
                                 foregroundColor: AppColors.black,
                                 disabledBackgroundColor: AppColors.black,
                                 shape: RoundedRectangleBorder(
@@ -172,7 +158,7 @@ Widget _password(TextEditingController controller, bool obscure, VoidCallback to
     decoration: _decoration(hint: 'Enter your password').copyWith(
       suffixIcon: IconButton(
         icon: Icon(
-          obscure ? Icons.visibility_off : Icons.visibility,
+          obscure ? Icons.visibility : Icons.visibility_off,
           color: Colors.black54,
         ),
         onPressed: toggle,

@@ -1,4 +1,3 @@
-import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:monisa/app/routes/app_pages.dart';
@@ -6,14 +5,8 @@ import 'package:monisa/app/routes/app_pages.dart';
 class SplashController extends GetxController with GetSingleTickerProviderStateMixin{
   //TODO: Implement SplashController
   late AnimationController animationController;
-  late Animation<double> circleAnimation;
-
-  // Spring physics
-  static const SpringDescription splashSpring = SpringDescription(
-    mass: 1.0,
-    stiffness: 28.44,
-    damping: 8,
-  );
+  late final Animation<double> fadeAnimation;
+  late final Animation<double> scaleAnimation;
 
   final count = 0.obs;
   @override
@@ -22,31 +15,33 @@ class SplashController extends GetxController with GetSingleTickerProviderStateM
 
     animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3500), 
+      duration: const Duration(milliseconds: 900), 
     );
 
-    final springSimulation = SpringSimulation(splashSpring, 0, 1, 0);
+    fadeAnimation = CurvedAnimation(
+      parent: animationController,
+      curve: const Interval(0.0, 0.7, curve: Curves.easeOut),
+    );
 
-    circleAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+    scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
       CurvedAnimation(
         parent: animationController,
-        // Menggunakan spring physics langsung
-        curve: _SpringCurve(springSimulation),
+        curve: Curves.easeOutBack,
       ),
     );
-
-    // Delay 800ms sebelum mulai animasi lingkaran
-    Future.delayed(const Duration(milliseconds: 1200), () {
-      animationController.forward().then((_) {
-        // Setelah animasi selesai, navigate ke Splash 2
-        Get.offNamed(Routes.SIGNIN);
-      });
-    });
   }
 
   @override
   void onReady() {
     super.onReady();
+    _startSplash();
+  }
+
+  Future<void> _startSplash() async {
+    await animationController.forward();
+    // Tahan logo sebentar sebelum pindah halaman
+    await Future.delayed(const Duration(milliseconds: 800));
+    if (!isClosed) Get.offNamed(Routes.SIGNIN);
   }
 
   @override
@@ -56,17 +51,4 @@ class SplashController extends GetxController with GetSingleTickerProviderStateM
   }
 
   void increment() => count.value++;
-}
-
-/// Custom Curve yang menggunakan SpringSimulation Flutter
-class _SpringCurve extends Curve {
-  final SpringSimulation simulation;
- 
-  const _SpringCurve(this.simulation);
- 
-  @override
-  double transform(double t) {
-    // Clamp agar tidak melewati 1.0 (spring bisa overshoot sedikit)
-    return simulation.x(t).clamp(0.0, 1.0);
-  }
 }
