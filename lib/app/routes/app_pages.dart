@@ -4,16 +4,26 @@ import '../modules/auth/signin/bindings/signin_binding.dart';
 import '../modules/auth/signin/views/signin_view.dart';
 import '../modules/auth/splash/bindings/splash_binding.dart';
 import '../modules/auth/splash/views/splash_view.dart';
-import '../modules/parent/class_parent/bindings/class_parent_binding.dart';
-import '../modules/parent/class_parent/views/class_parent_view.dart';
+import '../modules/password/change_password/bindings/change_password_binding.dart';
+import '../modules/password/change_password/views/change_password_view.dart';
+import '../modules/password/forgot_password/bindings/forgot_password_binding.dart';
+import '../modules/password/forgot_password/views/forgot_password_view.dart';
+import '../modules/notification/bindings/notification_binding.dart';
+import '../modules/notification/views/notification_view.dart';
 import '../modules/parent/home_parent/bindings/home_parent_binding.dart';
 import '../modules/parent/home_parent/views/home_parent_view.dart';
+import '../modules/parent/kehadiran/presensi_parent/bindings/presensi_parent_binding.dart';
+import '../modules/parent/kehadiran/presensi_parent/views/presensi_parent_view.dart';
+import '../modules/parent/kelas/class_parent/bindings/class_parent_binding.dart';
+import '../modules/parent/kelas/class_parent/views/class_parent_view.dart';
+import '../modules/parent/kelas/tugas/parent_assignment_detail/bindings/parent_assignment_detail_binding.dart';
+import '../modules/parent/kelas/tugas/parent_assignment_detail/views/parent_assignment_detail_view.dart';
+import '../modules/parent/kelas/tugas/parent_quiz_detail/bindings/parent_quiz_detail_binding.dart';
+import '../modules/parent/kelas/tugas/parent_quiz_detail/views/parent_quiz_detail_view.dart';
 import '../modules/parent/main_parent/bindings/main_parent_binding.dart';
 import '../modules/parent/main_parent/views/main_parent_view.dart';
-import '../modules/parent/presensi_parent/bindings/presensi_parent_binding.dart';
-import '../modules/parent/presensi_parent/views/presensi_parent_view.dart';
-import '../modules/parent/profile_parent/bindings/profile_parent_binding.dart';
-import '../modules/parent/profile_parent/views/profile_parent_view.dart';
+import '../modules/parent/profil/profile_parent/bindings/profile_parent_binding.dart';
+import '../modules/parent/profil/profile_parent/views/profile_parent_view.dart';
 import '../modules/student/beranda/home/bindings/home_binding.dart';
 import '../modules/student/beranda/home/views/home_view.dart';
 import '../modules/student/kehadiran/presensi/bindings/presensi_binding.dart';
@@ -24,6 +34,8 @@ import '../modules/student/kehadiran/tambah_presensi/bindings/tambah_presensi_bi
 import '../modules/student/kehadiran/tambah_presensi/views/tambah_presensi_view.dart';
 import '../modules/student/kelas/class/bindings/class_binding.dart';
 import '../modules/student/kelas/class/views/class_view.dart';
+import '../modules/student/kelas/daftar_tugas/bindings/daftar_tugas_binding.dart';
+import '../modules/student/kelas/daftar_tugas/views/daftar_tugas_view.dart';
 import '../modules/student/kelas/detail_tugas/bindings/detail_tugas_binding.dart';
 import '../modules/student/kelas/detail_tugas/views/detail_tugas_view.dart';
 import '../modules/student/kelas/kelas_selected/bindings/kelas_selected_binding.dart';
@@ -34,8 +46,8 @@ import '../modules/student/kelas/qr_sharing/bindings/qr_sharing_binding.dart';
 import '../modules/student/kelas/qr_sharing/views/qr_sharing_view.dart';
 import '../modules/student/kelas/scan_qr/bindings/scan_qr_binding.dart';
 import '../modules/student/kelas/scan_qr/views/scan_qr_view.dart';
-import '../modules/student/kelas/tugas/bindings/tugas_binding.dart';
-import '../modules/student/kelas/tugas/views/tugas_view.dart';
+import '../modules/student/kelas/student_quiz/bindings/student_quiz_binding.dart';
+import '../modules/student/kelas/student_quiz/views/student_quiz_view.dart';
 import '../modules/student/main/bindings/main_binding.dart';
 import '../modules/student/main/views/main_view.dart';
 import '../modules/student/profile/bindings/profile_binding.dart';
@@ -76,6 +88,8 @@ import '../modules/teacher/main/main_teacher/bindings/main_teacher_binding.dart'
 import '../modules/teacher/main/main_teacher/views/main_teacher_view.dart';
 import '../modules/teacher/profile/profile_teacher/bindings/profile_teacher_binding.dart';
 import '../modules/teacher/profile/profile_teacher/views/profile_teacher_view.dart';
+import '../modules/password/verify_otp/bindings/verify_otp_binding.dart';
+import '../modules/password/verify_otp/views/verify_otp_view.dart';
 
 part 'app_routes.dart';
 
@@ -126,9 +140,9 @@ class AppPages {
       binding: ScanQrBinding(),
     ),
     GetPage(
-      name: Routes.TUGAS,
-      page: () => const TugasView(),
-      binding: TugasBinding(),
+      name: Routes.DAFTAR_TUGAS,
+      page: () => const DaftarTugasView(),
+      binding: DaftarTugasBinding(),
     ),
     GetPage(
       name: Routes.KELAS_SELECTED,
@@ -274,6 +288,41 @@ class AppPages {
       name: Routes.MATERI_SELECTED,
       page: () => const MateriSelectedView(),
       binding: MateriSelectedBinding(),
+    ),
+    GetPage(
+      name: Routes.STUDENT_QUIZ,
+      page: () => const StudentQuizView(),
+      binding: StudentQuizBinding(),
+    ),
+    GetPage(
+      name: Routes.PARENT_QUIZ_DETAIL,
+      page: () => const ParentQuizDetailView(),
+      binding: ParentQuizDetailBinding(),
+    ),
+    GetPage(
+      name: Routes.PARENT_ASSIGNMENT_DETAIL,
+      page: () => const ParentAssignmentDetailView(),
+      binding: ParentAssignmentDetailBinding(),
+    ),
+    GetPage(
+      name: Routes.NOTIFICATION,
+      page: () => const NotificationView(),
+      binding: NotificationBinding(),
+    ),
+    GetPage(
+      name: Routes.FORGOT_PASSWORD,
+      page: () => const ForgotPasswordView(),
+      binding: ForgotPasswordBinding(),
+    ),
+    GetPage(
+      name: Routes.VERIFY_OTP,
+      page: () => const VerifyOtpView(),
+      binding: VerifyOtpBinding(),
+    ),
+    GetPage(
+      name: Routes.CHANGE_PASSWORD,
+      page: () => const ChangePasswordView(),
+      binding: ChangePasswordBinding(),
     ),
   ];
 }

@@ -46,10 +46,10 @@ class ClassView extends GetView<ClassController> {
               children: [
                 GestureDetector(
                   onTap: () {
-                    Get.toNamed(Routes.TUGAS);
+                    Get.toNamed(Routes.DAFTAR_TUGAS);
                   },
                   child: SvgPicture.asset(
-                    'assets/icons/list_icon.svg',
+                    'assets/icons/list_check_icon.svg',
                     width: 22,
                     height: 22,
                     color: AppColors.black,

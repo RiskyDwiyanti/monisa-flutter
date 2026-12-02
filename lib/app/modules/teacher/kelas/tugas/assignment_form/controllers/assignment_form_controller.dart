@@ -144,23 +144,47 @@ class AssignmentFormController extends GetxController {
       allowMultiple: true,
       withData: true,
       type: FileType.custom,
-      allowedExtensions: [
-        'pdf', 'ppt', 'pptx', 'doc', 'docx', 'xls', 'xlsx', 'txt',
-        'jpg', 'jpeg', 'png',
-      ],
+      allowedExtensions: ['pdf'],
     );
 
-    if (result != null) {
-      // Laravel membatasi maksimal 3 file untuk tugas
-      final remaining = 3 - pickedFiles.length;
-      if (remaining <= 0) {
-        Get.snackbar('Batas file', 'Maksimal 3 file untuk setiap tugas.');
-        return;
+    if (result == null) return;
+
+    const maxBytes = 20 * 1024 * 1024; // sama dengan max:20480 di Laravel
+
+    final valid = <PlatformFile>[];
+    var wrongType = 0;
+    var tooBig = 0;
+
+    for (final f in result.files) {
+      if ((f.extension ?? '').toLowerCase() != 'pdf') {
+        wrongType++;
+        continue;
       }
-      pickedFiles.addAll(result.files.take(remaining));
-      if (result.files.length > remaining) {
-        Get.snackbar('Batas file', 'Maksimal 3 file untuk setiap tugas.');
+      if (f.size > maxBytes) {
+        tooBig++;
+        continue;
       }
+      valid.add(f);
+    }
+
+    // Sisa kuota = 3 dikurangi file lama + file baru
+    final remaining = 3 - (existingFiles.length + pickedFiles.length);
+
+    if (remaining <= 0) {
+      Get.snackbar('Batas file', 'Maksimal 3 file untuk setiap tugas.');
+      return;
+    }
+
+    pickedFiles.addAll(valid.take(remaining));
+
+    final notes = <String>[
+      if (wrongType > 0) 'Hanya file PDF yang dapat diunggah.',
+      if (tooBig > 0) 'Ukuran setiap file maksimal 20 MB.',
+      if (valid.length > remaining) 'Maksimal 3 file untuk setiap tugas.',
+    ];
+
+    if (notes.isNotEmpty) {
+      Get.snackbar('Sebagian file tidak ditambahkan', notes.join(' '));
     }
   }
 

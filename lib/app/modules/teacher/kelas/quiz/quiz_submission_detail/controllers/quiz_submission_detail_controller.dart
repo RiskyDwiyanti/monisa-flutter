@@ -2,6 +2,14 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:monisa/app/data/services/teacher/teacher_quiz_service.dart';
 
+int _toInt(dynamic v) => int.tryParse(v?.toString() ?? '') ?? 0;
+num? _toNum(dynamic v) => num.tryParse(v?.toString() ?? '');
+
+String _fmtPoint(num? n) {
+  if (n == null) return '-';
+  return n % 1 == 0 ? n.toInt().toString() : n.toStringAsFixed(1);
+}
+
 class QuizOptionResult {
   final int id;
   final String text;
@@ -18,7 +26,7 @@ class QuizOptionResult {
   });
 
   factory QuizOptionResult.fromJson(Map<String, dynamic> json) => QuizOptionResult(
-        id: json['id'] as int,
+        id: _toInt(json['id']),
         text: (json['option'] ?? '').toString(),
         image: json['image'] as String?,
         isCorrect: json['is_correct'] == true,
@@ -28,40 +36,43 @@ class QuizOptionResult {
 
 class QuizQuestionResult {
   final int id;
+  final int? answerId;
   final String question;
-  final String type; // multiple_choice | multiple_choice_complex | essay
+  final String type;
   final String? image;
-  final num score;
-  final num maxScore;
+  num? score; // bisa diperbarui lewat dialog tinjau ulang
+  final num? maxScore;
   final String? essayAnswer;
   final List<QuizOptionResult> options;
 
   QuizQuestionResult({
     required this.id,
+    this.answerId,
     required this.question,
     required this.type,
     this.image,
-    required this.score,
-    required this.maxScore,
+    this.score,
+    this.maxScore,
     this.essayAnswer,
     this.options = const [],
   });
 
   factory QuizQuestionResult.fromJson(Map<String, dynamic> json) => QuizQuestionResult(
-        id: json['id'] as int,
+        id: _toInt(json['id']),
+        answerId: json['answer_id'] == null ? null : _toInt(json['answer_id']),
         question: (json['question'] ?? '').toString(),
         type: (json['type'] ?? '').toString(),
-        image: json['image'] as String?,
-        score: json['score'] as num? ?? 0,
-        maxScore: json['max_score'] as num? ?? 0,
-        essayAnswer: json['essay_answer'] as String?,
+        image: json['image']?.toString(),
+        score: _toNum(json['score']),
+        maxScore: _toNum(json['max_score']),
+        essayAnswer: json['essay_answer']?.toString(),
         options: (json['options'] as List? ?? [])
-            .map((e) => QuizOptionResult.fromJson(e as Map<String, dynamic>))
+            .whereType<Map>()
+            .map((e) => QuizOptionResult.fromJson(Map<String, dynamic>.from(e)))
             .toList(),
       );
 }
 
-String _fmtPoint(num n) => n % 1 == 0 ? n.toInt().toString() : n.toStringAsFixed(1);
 
 class QuizSubmissionDetailController extends GetxController {
   final _service = TeacherQuizService();
@@ -69,6 +80,10 @@ class QuizSubmissionDetailController extends GetxController {
   late final int classId;
   late final int quizId;
   late final int attemptId;
+
+  final studentId = 0.obs;
+  final studentPhoto = RxnString();
+  String get scoreLabel => '${_fmtPoint(score.value)}/${maxScore.value}';
 
   final isLoading = false.obs;
   final errorMessage = RxnString();
@@ -105,23 +120,33 @@ class QuizSubmissionDetailController extends GetxController {
     if (result['success'] == true) {
       try {
         final data = result['data'] as Map<String, dynamic>;
-        final quiz = data['quiz'] as Map<String, dynamic>? ?? {};
-        final student = data['student'] as Map<String, dynamic>? ?? {};
+        final quiz = data['quiz'] is Map
+            ? Map<String, dynamic>.from(data['quiz'] as Map)
+            : <String, dynamic>{};
+        final student = data['student'] is Map
+            ? Map<String, dynamic>.from(data['student'] as Map)
+            : <String, dynamic>{};
 
         quizTitle.value = (quiz['title'] ?? '-').toString();
-        maxScore.value = (quiz['max_score'] as num?)?.toInt() ?? 100;
+        maxScore.value = _toNum(quiz['max_score'])?.toInt() ?? 100;
         studentName.value = (student['name'] ?? '-').toString();
+        studentId.value = _toInt(student['id']);
+        studentPhoto.value = student['photo']?.toString();
         submittedAt.value = data['submitted_at'] != null
             ? DateTime.tryParse(data['submitted_at'].toString())
             : null;
-        score.value = data['score'] as num?;
+        score.value = _toNum(data['score']);
 
-        questions.assignAll((data['questions'] as List? ?? [])
-            .map((e) => QuizQuestionResult.fromJson(e as Map<String, dynamic>))
-            .toList());
+        questions.assignAll(
+          (data['questions'] as List? ?? [])
+              .whereType<Map>()
+              .map((e) => QuizQuestionResult.fromJson(Map<String, dynamic>.from(e)))
+              .toList(),
+        );
         currentIndex.value = 0;
-      } catch (e) {
+      } catch (e, st) {
         errorMessage.value = 'Format data pengerjaan tidak sesuai.';
+        print('Parse quiz attempt error: $e\n$st');
       }
     } else {
       errorMessage.value = result['message']?.toString();
@@ -149,8 +174,35 @@ class QuizSubmissionDetailController extends GetxController {
   String pointLabel(QuizQuestionResult q) =>
       '${_fmtPoint(q.score)}/${_fmtPoint(q.maxScore)} poin';
 
-  // TODO: tinjau ulang skor (sengaja dilewati dulu)
-  void onReviewScoreTap() {}
+  /// Menyimpan skor hasil tinjau ulang. Mengembalikan pesan error, atau null kalau berhasil.
+  Future<String?> saveReviewedScore(QuizQuestionResult q, num newScore) async {
+    final result = await _service.gradeAnswer(
+      classId: classId,
+      quizId: quizId,
+      attemptId: attemptId,
+      answerId: q.answerId!,
+      score: newScore,
+    );
+
+    if (result['success'] != true) {
+      final errors = result['errors'];
+      if (errors is Map && errors.isNotEmpty) {
+        final first = errors.values.first;
+        if (first is List && first.isNotEmpty) return first.first.toString();
+      }
+      return result['message']?.toString() ?? 'Gagal menyimpan skor.';
+    }
+
+    final data = result['data'] is Map
+        ? Map<String, dynamic>.from(result['data'] as Map)
+        : <String, dynamic>{};
+
+    q.score = _toNum(data['score']) ?? newScore;
+    questions.refresh(); // poin soal ini langsung berubah
+    score.value = _toNum(data['final_score']) ?? score.value; // nilai di header ikut berubah
+
+    return null;
+  }
 
   @override
   void onReady() {

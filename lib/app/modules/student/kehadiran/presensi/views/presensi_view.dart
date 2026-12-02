@@ -104,17 +104,27 @@ class PresensiView extends GetView<PresensiController> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.black, width: 1),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(controller.hariIni, style: AppText.Header2),
-                const SizedBox(height: 2),
-                Text(controller.tanggalHariIni, style: AppText.SubHeader_SemiBold),
-                const SizedBox(height: 4),
-                Text(controller.lokasiKelas, style: AppText.Body2),
-                const SizedBox(height: 6),
-              ],
-            ),
+            child: Obx(() => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(controller.hariIni.value, style: AppText.Header2),
+                    const SizedBox(height: 2),
+                    Text(
+                      controller.tanggalHariIni.value,
+                      style: AppText.SubHeader_SemiBold,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      controller.lokasiKelas.value,
+                      style: AppText.Body1_Regular,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                  ],
+                )),
           ),
         ),
         const SizedBox(width: 12),
@@ -127,39 +137,43 @@ class PresensiView extends GetView<PresensiController> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: AppColors.black, width: 1),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text.rich(
-                  TextSpan(
-                    text: controller.waktuMasuk,
-                    style: AppText.Header2,
-                    children: [
-                      TextSpan(
-                        text: "WIB",
-                        style: AppText.SubHeader_Regular,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Keterangan: ${controller.keterangan}',
-                  style: AppText.Body2,
-                ),
-                const SizedBox(height: 6),
-                Row(
+            child: Obx(() => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.attach_file, size: 16),
-                    const SizedBox(width: 4),
+                    Text.rich(
+                      TextSpan(
+                        text: controller.waktuMasuk.value,
+                        style: AppText.Header2,
+                        children: [
+                          TextSpan(
+                            text: ' WIB',
+                            style: AppText.SubHeader_Regular,
+                          ),
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
                     Text(
-                      '${controller.jumlahLampiran} Lampiran',
-                      style: AppText.Body2,
+                      'Keterangan: ${controller.keterangan.value}',
+                      style: AppText.SubHeader_Regular,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(Icons.attach_file, size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${controller.jumlahLampiran.value} Lampiran',
+                          style: AppText.Body1_Regular,
+                        ),
+                      ],
                     ),
                   ],
-                ),
-              ],
-            ),
+                )),
           ),
         ),
       ],

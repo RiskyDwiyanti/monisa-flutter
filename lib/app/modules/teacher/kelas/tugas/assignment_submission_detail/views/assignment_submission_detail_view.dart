@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 
 import 'package:get/get.dart';
+import 'package:monisa/app/modules/teacher/kelas/class_info/views/widget/info_widgets.dart';
+import 'package:monisa/app/modules/teacher/kelas/tugas/assignment_submission_detail/views/widgets/grade_score_dialog.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
@@ -28,7 +31,7 @@ class AssignmentSubmissionDetailView
                     if (submission.files.isNotEmpty)
                       _buildFilesCard(submission),
                     const SizedBox(height: 20),
-                    _buildGradeButton(),
+                    _buildGradeButton(context),
                   ],
                 ),
               ),
@@ -94,15 +97,11 @@ class AssignmentSubmissionDetailView
               children: [
                 Row(
                   children: [
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: AppColors.black.withOpacity(0.05),
-                      child: Text(
-                        submission.studentName.isNotEmpty
-                            ? submission.studentName[0].toUpperCase()
-                            : '?',
-                        style: AppText.Body2,
-                      ),
+                    InfoAvatar(
+                      url: null, // belum ada foto siswa di data submission
+                      name: submission.studentName,
+                      size: 32,
+                      color: InfoAvatar.colorFor(submission.studentId),
                     ),
                     const SizedBox(width: 10),
                     Text(submission.studentName, style: AppText.Body1_SemiBold),
@@ -111,16 +110,21 @@ class AssignmentSubmissionDetailView
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(Icons.file_upload_outlined, size: 18),
+                    SvgPicture.asset(
+                      'assets/icons/upload_icon.svg',
+                      width: 23,
+                      height: 23,
+                      color: AppColors.black,
+                    ),
                     const SizedBox(width: 8),
                     Text.rich(
                       TextSpan(
-                        style: AppText.Body2,
+                        style: AppText.Body1_Regular,
                         children: [
                           const TextSpan(text: 'Dikirim pada: '),
                           TextSpan(
                             text: submission.submittedDateLabel,
-                            style: AppText.Body2.copyWith(fontWeight: FontWeight.w600),
+                            style: AppText.Body1_SemiBold,
                           ),
                         ],
                       ),
@@ -204,22 +208,41 @@ class AssignmentSubmissionDetailView
     );
   }
 
-  Widget _buildGradeButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
-        onPressed: controller.onGradeTap, // TODO: fitur nilai tugas menyusul
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.Tangerine,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(50),
-            side: const BorderSide(color: AppColors.black, width: 1),
+  Widget _buildGradeButton(BuildContext context) {
+    return Obx(() {
+      final isGraded = controller.score.value != null;
+
+      return SizedBox(
+        width: double.infinity,
+        height: 52,
+        child: ElevatedButton(
+          onPressed: isGraded
+              ? null
+              : () => showGradeScoreDialog(context, controller),
+          style: ElevatedButton.styleFrom(
+            elevation: 0,
+            backgroundColor: AppColors.Tangerine,
+            disabledBackgroundColor: AppColors.black.withOpacity(0.08),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(50),
+              side: BorderSide(
+                color: isGraded
+                    ? AppColors.black.withOpacity(0.2)
+                    : AppColors.black,
+                width: 1,
+              ),
+            ),
+          ),
+          child: Text(
+            isGraded ? 'Sudah dinilai' : 'Nilai tugas',
+            style: AppText.Body1_SemiBold.copyWith(
+              color: isGraded
+                  ? AppColors.black.withOpacity(0.4)
+                  : AppColors.white,
+            ),
           ),
         ),
-        child: Text('Nilai tugas',
-            style: AppText.Body1_SemiBold.copyWith(color: AppColors.white)),
-      ),
-    );
+      );
+    });
   }
 }

@@ -64,7 +64,7 @@ class NilaiSection extends StatelessWidget {
               columnWidths: const {
                 0: FlexColumnWidth(3),
                 1: FlexColumnWidth(2),
-                2: FlexColumnWidth(2),
+                2: FlexColumnWidth(3),
               },
               border: TableBorder.all(
                 color: AppColors.black,
@@ -100,12 +100,12 @@ class NilaiSection extends StatelessWidget {
   Widget _buildHeaderCell(String text) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        vertical: 12,
+        vertical: 10,
         horizontal: 12,
       ),
       child: Text(
         text,
-        style: AppText.body_grafik,
+        style: AppText.Body1_SemiBold.copyWith(color: AppColors.white),
       ),
     );
   }

@@ -59,6 +59,9 @@ class AssignmentDetailController extends GetxController {
 
   final quizDetail = Rxn<Map<String, dynamic>>();
 
+  /// Data guru pembuat tugas (dari field `teacher` di response API).
+  final teacher = Rxn<Map<String, dynamic>>();
+
   late final int classId;
   late final int assignmentId;
 
@@ -150,9 +153,10 @@ class AssignmentDetailController extends GetxController {
 
         if (detailResult['success'] == true) {
           try {
-            assignment.value = TeacherContentDraft.fromJson(
-              Map<String, dynamic>.from(detailResult['data'] as Map),
-            );
+            final raw = Map<String, dynamic>.from(detailResult['data'] as Map);
+            final t = raw['teacher'];
+            teacher.value = t is Map ? Map<String, dynamic>.from(t) : null;
+            assignment.value = TeacherContentDraft.fromJson(raw);
           } catch (e) {
             errorMessage.value = 'Format data tugas tidak sesuai.';
           }
@@ -189,7 +193,7 @@ class AssignmentDetailController extends GetxController {
   List<SubmissionItem> get completedSubmissions => submissions;
 
   /// Siswa yang ditugaskan tapi belum punya submission sama sekali
-  List<_UnsubmittedStudent> get notSubmittedStudents {
+  List<UnsubmittedStudent> get notSubmittedStudents {
     final submittedIds = submissions.map((s) => s.studentId).toSet();
 
     if (type == 'quizzes') {
@@ -205,7 +209,7 @@ class AssignmentDetailController extends GetxController {
             final id = int.tryParse(student['id']?.toString() ?? '');
             return id != null && !submittedIds.contains(id);
           })
-          .map((student) => _UnsubmittedStudent(
+          .map((student) => UnsubmittedStudent(
                 id: int.parse(student['id'].toString()),
                 name: student['name']?.toString() ?? '-',
               ))
@@ -218,9 +222,29 @@ class AssignmentDetailController extends GetxController {
 
     return a.students
         .where((s) => !submittedIds.contains(s.id))
-        .map((s) => _UnsubmittedStudent(id: s.id, name: s.name))
+        .map((s) => UnsubmittedStudent(id: s.id, name: s.name))
         .toList();
   }
+
+  /// Info guru
+  Map<String, dynamic>? get _teacherMap {
+    if (type != 'quizzes') return teacher.value;
+ 
+    final raw = quizDetail.value?['teacher'];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
+ 
+  String get teacherName {
+    final name = _teacherMap?['name']?.toString().trim() ?? '';
+    return name.isEmpty ? 'Guru' : name;
+  }
+ 
+  String? get teacherPhoto {
+    final photo = _teacherMap?['photo']?.toString() ?? '';
+    return photo.isEmpty ? null : photo;
+  }
+
+  int get teacherId => int.tryParse(_teacherMap?['id']?.toString() ?? '') ?? 0;
 
   void onTabChanged(int index) {
     selectedTab.value = index;
@@ -232,15 +256,17 @@ class AssignmentDetailController extends GetxController {
         'classId': classId,
         'quizId': assignmentId,
         'attemptId': submission.id,
-      });
+      })?.then((_) => fetchDetail());
       return;
     }
 
     Get.toNamed(Routes.ASSIGNMENT_SUBMISSION_DETAIL, arguments: {
+      'classId': classId,
+      'assignmentId': assignmentId,
       'assignmentTitle': assignment.value?.title ?? '-',
       'maxScore': assignment.value?.maxScore ?? 100,
       'submission': submission,
-    });
+    })?.then((_) => fetchDetail());
   }
 
   Future<void> onEditTap() async {
@@ -353,9 +379,9 @@ class AssignmentDetailController extends GetxController {
 
 }
 
-class _UnsubmittedStudent {
+class UnsubmittedStudent {
   final int id;
   final String name;
 
-  _UnsubmittedStudent({required this.id, required this.name});
+  UnsubmittedStudent({required this.id, required this.name});
 }

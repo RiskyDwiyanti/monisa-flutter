@@ -58,7 +58,7 @@ class TeacherMateriService {
   }
 
   // Index: daftar materi dalam kelas (untuk modal draft materi)
-Future<Map<String, dynamic>> getMaterials(int classId) async {
+  Future<Map<String, dynamic>> getMaterials(int classId) async {
     try {
       final headers = await _headers();
 
@@ -275,6 +275,36 @@ Future<Map<String, dynamic>> getMaterials(int classId) async {
         'statusCode': response.statusCode,
         'success': data['success'] == true,
         'message': data['message'] ?? 'Gagal memperbarui materi.',
+        'data': data['data'],
+        'errors': data['errors'],
+      };
+    } catch (e) {
+      return {
+        'statusCode': 0,
+        'success': false,
+        'message': 'Tidak dapat terhubung ke server.',
+        'error': e.toString(),
+      };
+    }
+  }
+
+  // Hapus file materi 
+  Future<Map<String, dynamic>> deleteMaterialFile({
+    required int classId,
+    required int materialId,
+    required int fileId,
+  }) async {
+    try {
+      final response = await http.delete(
+        Uri.parse('$baseUrl/teacher/classes/$classId/materials/$materialId/files/$fileId'),
+        headers: await _headers(),
+      );
+      final data = jsonDecode(response.body);
+
+      return {
+        'statusCode': response.statusCode,
+        'success': data['success'] == true,
+        'message': data['message'] ?? 'Gagal menghapus file.',
         'data': data['data'],
         'errors': data['errors'],
       };

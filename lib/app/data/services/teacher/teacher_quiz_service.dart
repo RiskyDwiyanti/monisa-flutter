@@ -374,4 +374,42 @@ class TeacherQuizService {
     }
   }
   
+  // Grade: simpan skor jawaban siswa
+  Future<Map<String, dynamic>> gradeAnswer({
+    required int classId,
+    required int quizId,
+    required int attemptId,
+    required int answerId,
+    required num score,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse(
+          '$baseUrl/teacher/classes/$classId/quizzes/$quizId/attempts/$attemptId/answers/$answerId/grade',
+        ),
+        headers: {
+          ...await _headers(),
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'score': score}),
+      );
+      final data = jsonDecode(response.body);
+
+      return {
+        'statusCode': response.statusCode,
+        'success': data['success'] == true,
+        'message': data['message'] ?? 'Gagal menyimpan skor.',
+        'data': data['data'],
+        'errors': data['errors'],
+      };
+    } catch (e) {
+      return {
+        'statusCode': 0,
+        'success': false,
+        'message': 'Tidak dapat terhubung ke server.',
+        'error': e.toString(),
+      };
+    }
+  }
+
 }

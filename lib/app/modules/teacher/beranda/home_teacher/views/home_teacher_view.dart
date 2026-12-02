@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
 import 'package:get/get.dart';
-import 'package:monisa/app/modules/teacher/home_teacher/views/widget/draft_tugas_card.dart';
-import 'package:monisa/app/modules/teacher/home_teacher/views/widget/jadwal_item_tile.dart';
+import 'package:monisa/app/modules/teacher/beranda/home_teacher/views/widget/draft_tugas_card.dart';
+import 'package:monisa/app/modules/teacher/beranda/home_teacher/views/widget/jadwal_item_tile.dart';
+import 'package:monisa/app/routes/app_pages.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
@@ -14,43 +15,55 @@ class HomeTeacherView extends GetView<HomeTeacherController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.Butter,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Container(
-              // width: double.infinity,
-              color: AppColors.Butter,
-              padding:  const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: _buildHeader(),
-            ),
+      backgroundColor: AppColors.Lychee,
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                Container(
+                  // width: double.infinity,
+                  color: AppColors.Lychee,
+                  padding:  const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                  child: _buildHeader(),
+                ),
 
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: const BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: _buildJadwalSection(),
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                    ),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: _buildJadwalSection(),
+                          ),
+                          const SizedBox(height: 24),
+                          _buildDraftTugasSection(),
+                        ],
                       ),
-                      const SizedBox(height: 24),
-                      _buildDraftTugasSection(),
-                    ],
-                  ),
+                    ),
+                  ), 
                 ),
-              ), 
-            ),
-          ],
-        )
-      )
+              ],
+            )
+          ),
+          Obx(() => controller.isOpeningDraft.value
+          ? SizedBox.expand(
+              child: Container(
+                color: Colors.black26,
+                child: const Center(child: CircularProgressIndicator()),
+              ),
+            )
+          : const SizedBox.shrink()),
+        ],
+      ),
     );
   }
 
@@ -59,29 +72,33 @@ class HomeTeacherView extends GetView<HomeTeacherController> {
       padding: const EdgeInsets.only(left: 0),
       child: Container(
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
-        // decoration: BoxDecoration(
-        //   color: AppColors.Lychee,
-        // ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Obx(() => Text(
-                  'Selamat Pagi, ${controller.nama.value}!',
-                  style: AppText.Header1,
-                )),
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.black, width: 1.5),
-              ),
-              child: Center(
-                child: SvgPicture.asset(
-                  'assets/icons/bell_icon.svg',
-                  width: 22,
-                  height: 22,
+            Expanded(
+              child: Obx(() => Text(
+                'Selamat ${controller.getGreeting()}, ${controller.nama}!',
+                style: AppText.Header1,
+              ),) ,
+            ),
+            GestureDetector(
+              onTap: () {
+                Get.toNamed(Routes.NOTIFICATION, arguments: {'role': 'teacher'});
+              },
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.black, width: 1.5),
+                ),
+                child: Center(
+                  child: SvgPicture.asset(
+                    'assets/icons/bell_icon.svg',
+                    width: 22,
+                    height: 22,
+                  ),
                 ),
               ),
             ),
@@ -127,7 +144,7 @@ class HomeTeacherView extends GetView<HomeTeacherController> {
                     ),
                     const SizedBox(height: 8),
                     TextButton(
-                      onPressed: controller.fetchSchedule,
+                      onPressed: controller.fetchHome,
                       child: const Text('Coba lagi'),
                     ),
                   ],
@@ -157,10 +174,7 @@ class HomeTeacherView extends GetView<HomeTeacherController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Draf Tugas',
-                style: AppText.Header2,
-              ),
+              Text('Draf Tugas', style: AppText.Header2),
               const SizedBox(height: 4),
               Text(
                 'Mari selesaikan dan kirim draf tugas anda!',
@@ -170,21 +184,53 @@ class HomeTeacherView extends GetView<HomeTeacherController> {
           ),
         ),
         const SizedBox(height: 14),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(left: 20, right: 20),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                for (int i = 0; i < controller.draftTugasList.length; i++) ...[
-                  if (i != 0) const SizedBox(width: 12),
-                  DraftTugasCard(draft: controller.draftTugasList[i]),
+        Obx(() {
+          final drafts = controller.draftTugasList;
+
+          // Loading awal
+          if (controller.isLoadingSchedule.value && drafts.isEmpty) {
+            return const SizedBox(
+              height: 150,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          // Gagal memuat
+          if (controller.scheduleError.value.isNotEmpty && drafts.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text('Gagal memuat draf tugas.', style: AppText.Body2),
+            );
+          }
+
+          // Kosong
+          if (drafts.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text('Tidak ada draf tugas.', style: AppText.Body2),
+            );
+          }
+
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: IntrinsicHeight(
+              child: Row(
+                children: [
+                  for (int i = 0; i < drafts.length; i++) ...[
+                    if (i != 0) const SizedBox(width: 12),
+                    DraftTugasCard(
+                      draft: drafts[i],
+                      onTap: () => controller.openDraft(drafts[i]),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ),
+          );
+        }),
       ],
     );
   }
+
 }

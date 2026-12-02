@@ -50,4 +50,9 @@ class StudentClassService {
   // Isi satu kelas (dipakai halaman isi kelas)
   Future<Map<String, dynamic>> getClassContents(int classId) =>
       _get('student/classes/$classId/contents', 'Gagal memuat isi kelas.');
+
+  // Daftar tugas siswa
+  Future<Map<String, dynamic>> getTasks() => 
+      _get('student/tasks', 'Gagal memuat daftar tugas.');
+
 }

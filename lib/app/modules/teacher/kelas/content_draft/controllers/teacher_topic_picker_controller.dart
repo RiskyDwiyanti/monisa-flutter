@@ -77,28 +77,18 @@ class TeacherTopicFormController extends GetxController {
   final int classId;
   TeacherTopicFormController({required this.classId});
 
-  final namaC = TextEditingController();
   final isSubmitting = false.obs;
 
-  @override
-  void onClose() {
-    namaC.dispose();
-    super.onClose();
-  }
-
-  Future<void> submit() async {
-    if (namaC.text.trim().isEmpty) {
+  Future<void> submit(String name) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
       Get.snackbar('Lengkapi data', 'Nama topik wajib diisi.');
       return;
     }
+    if (isSubmitting.value) return;
 
     isSubmitting.value = true;
-
-    final result = await _service.createTopic(
-      classId: classId,
-      name: namaC.text.trim(),
-    );
-
+    final result = await _service.createTopic(classId: classId, name: trimmed);
     isSubmitting.value = false;
 
     if (result['success'] == true) {

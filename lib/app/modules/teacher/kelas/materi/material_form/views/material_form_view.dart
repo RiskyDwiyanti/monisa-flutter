@@ -116,89 +116,181 @@ class MaterialFormView extends GetView<MaterialFormController> {
 
   Widget _buildFileUploader() {
     return Obx(() {
+      final canAdd = controller.canAddFile;
+
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (controller.existingFiles.isNotEmpty) ...[
-            ...controller.existingFiles.map((file) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.black, width: 1),
-                      color: AppColors.black.withOpacity(0.03),
+          Text(
+            '${controller.usedSlots}/${MaterialFormController.maxFiles} file '
+            '• hanya PDF, maks. 20 MB',
+            style: AppText.Body2.copyWith(
+              color: AppColors.black.withOpacity(0.6),
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // File yang sudah ada di server (mode edit): bisa dihapus.
+          ...controller.existingFiles.map((file) {
+            final deleting = controller.deletingFileIds.contains(file.id);
+
+            return _fileRow(
+              name: file.originalName,
+              muted: true,
+              trailing: deleting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : GestureDetector(
+                      onTap: () async {
+                        final ok = await _confirmDeleteFile(file.originalName);
+                        if (ok) controller.deleteExistingFile(file);
+                      },
+                      child: const Icon(Icons.delete_outline, size: 20),
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.insert_drive_file, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            file.originalName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.Body2,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )),
-            const SizedBox(height: 8),
-          ],
-          GestureDetector(
-            onTap: controller.pickFiles,
-            child: Container(
-              width: double.infinity,
-              height: 100,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: AppColors.black, width: 1),
-              ),
-              child: const Center(
-                child: Icon(Icons.add, size: 28),
+            );
+          }),
+
+          // File baru yang belum diunggah.
+          ...controller.pickedFiles.map(
+            (file) => _fileRow(
+              name: file.name,
+              trailing: GestureDetector(
+                onTap: () => controller.removeFile(file),
+                child: const Icon(Icons.close, size: 18),
               ),
             ),
           ),
-          if (controller.pickedFiles.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ...controller.pickedFiles.map((file) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.black, width: 1),
+
+          // Tombol tambah: hilang kalau sudah 3 file.
+          if (canAdd)
+            GestureDetector(
+              onTap: controller.pickFiles,
+              child: Container(
+                width: double.infinity,
+                height: 100,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: AppColors.black, width: 1),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.add, size: 28),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Tambah PDF (sisa ${controller.remainingSlots})',
+                      style: AppText.Body2,
                     ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.insert_drive_file, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            file.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.Body2,
-                          ),
-                        ),
-                        GestureDetector(
-                          onTap: () => controller.removeFile(file),
-                          child: const Icon(Icons.close, size: 18),
-                        ),
-                      ],
-                    ),
-                  ),
-                )),
-          ],
+                  ],
+                ),
+              ),
+            ),
         ],
       );
     });
   }
-  
+
+  Widget _fileRow({
+    required String name,
+    required Widget trailing,
+    bool muted = false,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.black, width: 1),
+          color: muted ? AppColors.black.withOpacity(0.03) : null,
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.picture_as_pdf_outlined, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.Body2,
+              ),
+            ),
+            const SizedBox(width: 8),
+            trailing,
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<bool> _confirmDeleteFile(String name) async {
+    final result = await Get.dialog<bool>(
+      Dialog(
+        backgroundColor: AppColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.black, width: 1),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Hapus file?', style: AppText.Header2),
+              const SizedBox(height: 12),
+              Text('"$name" akan dihapus permanen dari materi ini.',
+                  style: AppText.Body2),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Get.back(result: false),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.black, width: 1),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(50),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: Text('Batal',
+                          style: AppText.Body1_SemiBold
+                              .copyWith(color: AppColors.black)),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Get.back(result: true),
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        backgroundColor: AppColors.Tangerine,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(50),
+                          side: const BorderSide(color: AppColors.black, width: 1),
+                        ),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: Text('Hapus',
+                          style: AppText.Body1_SemiBold
+                              .copyWith(color: AppColors.white)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return result == true;
+  }
+
   Widget _buildTopicPicker(BuildContext context) {
     return Obx(() => GestureDetector(
           onTap: () => controller.onPickTopic(context),

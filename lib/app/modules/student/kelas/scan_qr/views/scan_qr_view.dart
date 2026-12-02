@@ -58,7 +58,7 @@ class ScanQrView extends GetView<ScanQrController> {
       child: Column(
         children: [
           AspectRatio(
-            aspectRatio: 4/6,
+            aspectRatio: 3/4,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Container(

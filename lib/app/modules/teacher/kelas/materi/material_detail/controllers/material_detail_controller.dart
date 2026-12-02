@@ -10,6 +10,22 @@ class MaterialDetailController extends GetxController {
   late final int classId;
   late final int materialId;
 
+  /// Data guru pembuat materi (dari field `teacher` di response API).
+  final teacher = Rxn<Map<String, dynamic>>();
+
+  String get teacherName {
+    final name = teacher.value?['name']?.toString().trim() ?? '';
+    return name.isEmpty ? 'Guru' : name;
+  }
+
+  String? get teacherPhoto {
+    final photo = teacher.value?['photo']?.toString() ?? '';
+    return photo.isEmpty ? null : photo;
+  }
+
+  int get teacherId =>
+      int.tryParse(teacher.value?['id']?.toString() ?? '') ?? 0;
+
   final material = Rxn<TeacherContentDraft>();
   final isLoading = false.obs;
   final errorMessage = RxnString();
@@ -37,8 +53,10 @@ class MaterialDetailController extends GetxController {
 
     if (result['success'] == true) {
       try {
-        material.value = TeacherContentDraft.fromJson(
-            result['data'] as Map<String, dynamic>);
+        final raw = Map<String, dynamic>.from(result['data'] as Map);
+        final t = raw['teacher'];
+        teacher.value = t is Map ? Map<String, dynamic>.from(t) : null;
+        material.value = TeacherContentDraft.fromJson(raw);
       } catch (e) {
         errorMessage.value = 'Format data materi tidak sesuai.';
       }

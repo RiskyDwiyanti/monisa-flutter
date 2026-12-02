@@ -151,22 +151,6 @@ class ProfileTeacherView extends GetView<ProfileTeacherController> {
               ),
 
               const SizedBox(height: 16),
-
-              // ============ UBAH PASSWORD =============
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.black, width: 1),
-                ),
-                child: MenuTitleTeacher(
-                  icon: SvgPicture.asset('assets/icons/key_icon.svg'),
-                  label: 'Ubah Password',
-                  onTap: controller.ubahPassword,
-                ),
-              ),
-
-              const SizedBox(height: 16),
               // ============ PUSAT BANTUAN =============
               Container(
                 decoration: BoxDecoration(

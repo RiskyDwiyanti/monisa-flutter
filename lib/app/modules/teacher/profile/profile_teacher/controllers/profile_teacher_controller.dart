@@ -50,7 +50,7 @@ class ProfileTeacherController extends GetxController {
                     const SizedBox(height: 12),
                     Text(
                       "Pastikan kamu sudah yakin dengan jawabanmu.",
-                      style: AppText.Body2,
+                      style: AppText.SubHeader_Regular,
                     ),
                     const SizedBox(height: 24),
                     Row(
@@ -66,7 +66,7 @@ class ProfileTeacherController extends GetxController {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Center(
-                                child: Text("Batal", style: AppText.Body1_SemiBold),
+                                child: Text("Batal", style: AppText.SubHeader_SemiBold),
                               ),
                             ),
                           ),
@@ -92,7 +92,7 @@ class ProfileTeacherController extends GetxController {
                               child: Center(
                                 child: Text(
                                   "Keluar",
-                                  style: AppText.Body1_SemiBold.copyWith(
+                                  style: AppText.SubHeader_SemiBold.copyWith(
                                     color: AppColors.white,
                                   ),
                                 ),

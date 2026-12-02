@@ -11,7 +11,7 @@ abstract class Routes {
   static const PROFILE = _Paths.STUDENT + _Paths.PROFILE;
   static const QR_SHARING = _Paths.STUDENT + _Paths.QR_SHARING;
   static const SCAN_QR = _Paths.STUDENT + _Paths.SCAN_QR;
-  static const TUGAS = _Paths.STUDENT + _Paths.TUGAS;
+  static const DAFTAR_TUGAS = _Paths.STUDENT + _Paths.DAFTAR_TUGAS;
   static const KELAS_SELECTED = _Paths.STUDENT + _Paths.KELAS_SELECTED;
   static const DETAIL_TUGAS = _Paths.STUDENT + _Paths.DETAIL_TUGAS;
   static const PRESENSI = _Paths.STUDENT + _Paths.PRESENSI;
@@ -60,6 +60,16 @@ abstract class Routes {
       _Paths.STUDENT + _Paths.KELAS + _Paths.DETAIL_MATERI;
   static const MATERI_SELECTED =
       _Paths.STUDENT + _Paths.KELAS + _Paths.MATERI_SELECTED;
+  static const STUDENT_QUIZ =
+      _Paths.STUDENT + _Paths.KELAS + _Paths.STUDENT_QUIZ;
+  static const PARENT_QUIZ_DETAIL =
+      _Paths.PARENT + _Paths.TUGAS + _Paths.PARENT_QUIZ_DETAIL;
+  static const PARENT_ASSIGNMENT_DETAIL =
+      _Paths.PARENT + _Paths.TUGAS + _Paths.PARENT_ASSIGNMENT_DETAIL;
+  static const NOTIFICATION = _Paths.NOTIFICATION;
+  static const FORGOT_PASSWORD = _Paths.FORGOT_PASSWORD;
+  static const VERIFY_OTP = _Paths.VERIFY_OTP;
+  static const CHANGE_PASSWORD = _Paths.CHANGE_PASSWORD;
 }
 
 abstract class _Paths {
@@ -71,6 +81,7 @@ abstract class _Paths {
   static const KEHADIRAN = '/kehadiran';
   static const KELAS = '/kelas';
   static const MATERI = '/materi';
+  static const TUGAS = '/tugas';
   static const HOME = '/home';
   static const SPLASH = '/splash';
   static const SIGNIN = '/signin';
@@ -79,7 +90,7 @@ abstract class _Paths {
   static const PROFILE = '/profile';
   static const QR_SHARING = '/qr-sharing';
   static const SCAN_QR = '/scan-qr';
-  static const TUGAS = '/tugas';
+  static const DAFTAR_TUGAS = '/daftar-tugas';
   static const KELAS_SELECTED = '/kelas-selected';
   static const DETAIL_TUGAS = '/detail-tugas';
   static const PRESENSI = '/presensi';
@@ -111,4 +122,11 @@ abstract class _Paths {
   static const TEACHER_QR_SHARING = '/teacher-qr-sharing';
   static const DETAIL_MATERI = '/detail-materi';
   static const MATERI_SELECTED = '/materi-selected';
+  static const STUDENT_QUIZ = '/student-quiz';
+  static const PARENT_QUIZ_DETAIL = '/parent-quiz-detail';
+  static const PARENT_ASSIGNMENT_DETAIL = '/parent-assignment-detail';
+  static const NOTIFICATION = '/notification';
+  static const FORGOT_PASSWORD = '/forgot-password';
+  static const VERIFY_OTP = '/verify-otp';
+  static const CHANGE_PASSWORD = '/change-password';
 }

@@ -345,4 +345,41 @@ class TeacherAssignmentService {
     }
   }
 
+  // Nilai tugas: simpan skor (feedback opsional) untuk satu pengumpulan siswa
+  Future<Map<String, dynamic>> gradeSubmission({
+    required int classId,
+    required int assignmentId,
+    required int submissionId,
+    required int score,
+    String? feedback,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse(
+            '$baseUrl/teacher/classes/$classId/assignments/$assignmentId/submissions/$submissionId/grade'),
+        headers: await _headers(),
+        body: jsonEncode({
+          'score': score,
+          if (feedback != null) 'feedback': feedback,
+        }),
+      );
+      final data = jsonDecode(response.body);
+ 
+      return {
+        'statusCode': response.statusCode,
+        'success': data['success'] == true,
+        'message': data['message'] ?? 'Gagal menyimpan nilai.',
+        'data': data['data'],
+        'errors': data['errors'],
+      };
+    } catch (e) {
+      return {
+        'statusCode': 0,
+        'success': false,
+        'message': 'Tidak dapat terhubung ke server.',
+        'error': e.toString(),
+      };
+    }
+  }
+
 }

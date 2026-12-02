@@ -28,6 +28,7 @@ class HomeParentView extends GetView<HomeParentController> {
                     topLeft: Radius.circular(28),
                     topRight: Radius.circular(28),
                   ),
+                  border: Border(top: BorderSide(color: AppColors.black, width: 1)),
                 ),
                 child: RefreshIndicator(
                   onRefresh: controller.fetchHomeData, 

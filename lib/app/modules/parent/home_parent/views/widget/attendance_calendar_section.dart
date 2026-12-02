@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get_instance/get_instance.dart';
 import 'package:get/state_manager.dart';
 import 'package:intl/intl.dart';
 import 'package:monisa/app/modules/parent/home_parent/controllers/home_parent_controller.dart';
+import 'package:monisa/app/modules/parent/main_parent/controllers/main_parent_controller.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
@@ -28,7 +30,7 @@ class AttendanceCalendarSection extends StatelessWidget {
             Text('Kalender Kehadiran', style: AppText.Header2),
             GestureDetector(
               onTap: () {
-                // TODO: navigate to full attendance calendar page
+                Get.find<MainParentController>().changeIndex(2);
               },
               child: Text(
                 'Selengkapnya',
@@ -259,7 +261,7 @@ class AttendanceCalendarSection extends StatelessWidget {
               ? BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(8), border: border)
               : null,
           child: Center(
-            child: Text('$day', style: AppText.Body2.copyWith(color: textColor)),
+            child: Text('$day', style: AppText.SubHeader_Regular.copyWith(color: textColor)),
           ),
         ),
       ),

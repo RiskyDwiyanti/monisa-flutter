@@ -79,7 +79,7 @@ class AssignmentFormView extends GetView<AssignmentFormController> {
                 _buildDeadlineRow(context),
                 const SizedBox(height: 20),
 
-                _label('Unggah file'),
+                _label('Unggah file (PDF, maks. 3 file)'),
                 _buildFileUploader(),
                 const SizedBox(height: 20),
 
@@ -198,10 +198,19 @@ class AssignmentFormView extends GetView<AssignmentFormController> {
         n.endsWith('.webp');
   }
 
-  Widget _fileIconPlaceholder() => Container(
-        color: AppColors.black.withOpacity(0.05),
-        child: const Center(child: Icon(Icons.insert_drive_file, size: 28)),
-      );
+  Widget _fileIconPlaceholder([String name = '']) {
+    final isPdf = name.toLowerCase().endsWith('.pdf');
+
+    return Container(
+      color: AppColors.black.withOpacity(0.05),
+      child: Center(
+        child: Icon(
+          isPdf ? Icons.picture_as_pdf : Icons.insert_drive_file,
+          size: 28,
+        ),
+      ),
+    );
+  }
 
   Widget _buildFileUploader() {
     return Obx(() {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:get/state_manager.dart';
-import 'package:intl/intl.dart';
+import 'package:get/get.dart';
 import 'package:monisa/app/modules/parent/home_parent/controllers/home_parent_controller.dart';
 import 'package:monisa/app/modules/student/beranda/home/views/widgets/tugas_card.dart';
+import 'package:monisa/app/routes/app_pages.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
 class TaskListSection extends StatelessWidget {
@@ -20,11 +20,13 @@ class TaskListSection extends StatelessWidget {
             Text('Daftar Tugas', style: AppText.Header2),
             GestureDetector(
               onTap: () {
-                // TODO: navigate to full tugas list page
+                Get.toNamed(Routes.CLASS_PARENT);
               },
               child: Text(
                 'Lihat semua',
-                style: AppText.SubHeader_SemiBold.copyWith(decoration: TextDecoration.underline),
+                style: AppText.SubHeader_SemiBold.copyWith(
+                  decoration: TextDecoration.underline,
+                ),
               ),
             ),
           ],
@@ -35,21 +37,36 @@ class TaskListSection extends StatelessWidget {
         SizedBox(
           height: 190,
           child: Obx(() {
+            // Loading hanya saat data belum pernah masuk
+            if (controller.isLoading.value &&
+                controller.homeData.value == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
             final tugas = controller.tugasList;
             if (tugas.isEmpty) {
-              return Center(child: Text('Belum ada tugas.', style: AppText.SubHeader_Regular));
+              return Center(
+                child: Text(
+                  'Belum ada tugas atau quiz.',
+                  style: AppText.SubHeader_Regular,
+                ),
+              );
             }
+
             return ListView.builder(
               scrollDirection: Axis.horizontal,
               itemCount: tugas.length,
               itemBuilder: (context, index) {
                 final item = tugas[index];
-                return TugasCard(
-                  title: item.title,
-                  subject: item.subject,
-                  status: item.status,
-                  bgColor: item.bgColor,
-                  deadline: DateFormat('d MMMM yyyy, HH:mm', 'id_ID').format(item.deadline),
+                return GestureDetector(
+                  onTap: () => controller.onItemTap(item),
+                  child: TugasCard(
+                    title: item.title,
+                    subject: item.isQuiz ? 'Quiz · ${item.subjectName}' : item.subjectName,
+                    status: item.statusLabel,
+                    bgColor: item.bgColor,
+                    deadline: item.deadlineLabel,
+                  ),
                 );
               },
             );
