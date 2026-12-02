@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:monisa/app/modules/parent/home_parent/controllers/home_parent_controller.dart';
+import 'package:monisa/app/routes/app_pages.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
@@ -32,7 +34,7 @@ class GreetingHeader extends StatelessWidget {
           ),
           GestureDetector(
             onTap: () {
-              
+              Get.toNamed(Routes.NOTIFICATION, arguments: {'role': 'parent'});
             },
             child: Container(
               width: 46,

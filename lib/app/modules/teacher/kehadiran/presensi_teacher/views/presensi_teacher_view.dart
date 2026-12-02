@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 
 import 'package:get/get.dart';
 import 'package:monisa/app/modules/teacher/kehadiran/presensi_teacher/views/widget/attendance_donut_chart.dart';
@@ -51,23 +50,6 @@ class PresensiTeacherView extends GetView<PresensiTeacherController> {
             'Presensi siswa',
             style: AppText.Header1,
           ),
-          InkWell(
-            onTap: () {
-              // TODO: navigasi ke halaman daftar kelas/siswa
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.black),
-              ),
-              child: SvgPicture.asset(
-                'assets/icons/people_icon.svg',
-                width: 24,
-                height: 24,
-              )
-            ),
-          ),
         ],
       ),
     );
@@ -94,9 +76,9 @@ class PresensiTeacherView extends GetView<PresensiTeacherController> {
                   children: [
                     Text(hari, style: AppText.Header2),
                     const SizedBox(height: 7),
-                    Text(tanggal, style: AppText.SubHeading),
+                    Text(tanggal, style: AppText.SubHeader_SemiBold),
                     const SizedBox(height: 3),
-                    Text(jam, style: AppText.Body1),
+                    Text(jam, style: AppText.Body1_Regular),
                   ],
                 ),
               ),
@@ -183,7 +165,7 @@ class PresensiTeacherView extends GetView<PresensiTeacherController> {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: AppText.Body_Bold.copyWith(
+          style: AppText.SubHeader_SemiBold.copyWith(
             color: selected ? AppColors.white : AppColors.black,
           ),
         ),

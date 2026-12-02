@@ -24,7 +24,9 @@ class ProfileController extends GetxController {
     return '${kelas.value} • ${tahunAjaran.value}';
   }
 
-  void ubahPassword() {}
+  void ubahPassword() {
+    Get.toNamed(Routes.CHANGE_PASSWORD);
+  }
 
   void pusatBantuan() {}
 
@@ -54,11 +56,11 @@ class ProfileController extends GetxController {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text("Keluar dari akun anda?", style: AppText.SubHeading),
+                    Text("Keluar dari akun anda?", style: AppText.SubHeader_SemiBold),
                     const SizedBox(height: 12),
                     Text(
                       "Pastikan kamu sudah yakin dengan jawabanmu.",
-                      style: AppText.Body2,
+                      style: AppText.Body1_Regular,
                     ),
                     const SizedBox(height: 24),
                     Row(
@@ -74,7 +76,7 @@ class ProfileController extends GetxController {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Center(
-                                child: Text("Batal", style: AppText.Body_Bold),
+                                child: Text("Batal", style: AppText.SubHeader_SemiBold),
                               ),
                             ),
                           ),
@@ -100,7 +102,7 @@ class ProfileController extends GetxController {
                               child: Center(
                                 child: Text(
                                   "Keluar",
-                                  style: AppText.Body_Bold.copyWith(
+                                  style: AppText.SubHeader_SemiBold.copyWith(
                                     color: AppColors.white,
                                   ),
                                 ),

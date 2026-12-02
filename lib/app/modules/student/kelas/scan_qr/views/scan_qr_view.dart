@@ -58,7 +58,7 @@ class ScanQrView extends GetView<ScanQrController> {
       child: Column(
         children: [
           AspectRatio(
-            aspectRatio: 4/6,
+            aspectRatio: 3/4,
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: Container(
@@ -86,7 +86,7 @@ class ScanQrView extends GetView<ScanQrController> {
           const SizedBox(height: 32),
           Text(
             'Arahkan kode QR ke dalam kotak',
-            style: AppText.SubHeading,
+            style: AppText.SubHeader_SemiBold,
             textAlign: TextAlign.center,
           ),
         ],

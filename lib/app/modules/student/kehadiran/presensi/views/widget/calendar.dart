@@ -187,7 +187,7 @@ class _CalendarState extends State<CalendarPresensi> {
       child: Center(
         child: Text(
           label,
-          style: AppText.SubHeading.copyWith(
+          style: AppText.SubHeader_SemiBold.copyWith(
             color: isWeekend ? AppColors.Blush : AppColors.black,
           ),
         ),
@@ -297,7 +297,7 @@ class _CalendarState extends State<CalendarPresensi> {
           child: Center(
             child: Text(
               '$day',
-              style: AppText.Body2.copyWith(color: textColor),
+              style: AppText.SubHeader_Regular.copyWith(color: textColor),
             ),
           ),
         ),

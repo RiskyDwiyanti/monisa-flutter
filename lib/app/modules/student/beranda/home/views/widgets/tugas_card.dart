@@ -22,7 +22,7 @@ class TugasCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 370,
+      width: 340,
       margin: const EdgeInsets.only(right: 12),
       decoration: BoxDecoration(
         color: Colors.white, // ✅ base putih
@@ -85,7 +85,7 @@ class TugasCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subject,
-                    style: AppText.Body2
+                    style: AppText.SubHeader_Regular
                   ),
                 ],
               ),
@@ -111,9 +111,9 @@ class TugasCard extends StatelessWidget {
                   color: AppColors.black
                 ),
                 const SizedBox(width: 6),
-                Text('Tenggat', style: AppText.Body2),
+                Text('Tenggat', style: AppText.SubHeader_Regular),
                 const Spacer(),
-                Text(deadline, style: AppText.Body1_SemiBold),
+                Text(deadline, style: AppText.SubHeader_SemiBold),
               ],
             ),
           ),

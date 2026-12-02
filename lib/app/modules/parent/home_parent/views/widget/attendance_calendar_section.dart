@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:get/get_instance/get_instance.dart';
 import 'package:get/state_manager.dart';
 import 'package:intl/intl.dart';
 import 'package:monisa/app/modules/parent/home_parent/controllers/home_parent_controller.dart';
+import 'package:monisa/app/modules/parent/main_parent/controllers/main_parent_controller.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
@@ -28,17 +30,17 @@ class AttendanceCalendarSection extends StatelessWidget {
             Text('Kalender Kehadiran', style: AppText.Header2),
             GestureDetector(
               onTap: () {
-                // TODO: navigate to full attendance calendar page
+                Get.find<MainParentController>().changeIndex(2);
               },
               child: Text(
                 'Selengkapnya',
-                style: AppText.SubHeading.copyWith(decoration: TextDecoration.underline),
+                style: AppText.SubHeader_SemiBold.copyWith(decoration: TextDecoration.underline),
               ),
             ),
           ],
         ),
         const SizedBox(height: 4),
-        Text('Cek rekap kehadiran anak di sini.', style: AppText.SubHeading),
+        Text('Cek rekap kehadiran anak di sini.', style: AppText.SubHeader_Regular),
         const SizedBox(height: 12),
         _buildCalendarCard(),
         _buildTodayDetail(),
@@ -160,7 +162,7 @@ class AttendanceCalendarSection extends StatelessWidget {
       child: Center(
         child: Text(
           label,
-          style: AppText.SubHeading.copyWith(
+          style: AppText.SubHeader_Regular.copyWith(
             color: isWeekend ? AppColors.Blush : AppColors.black,
           ),
         ),
@@ -259,7 +261,7 @@ class AttendanceCalendarSection extends StatelessWidget {
               ? BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(8), border: border)
               : null,
           child: Center(
-            child: Text('$day', style: AppText.Body2.copyWith(color: textColor)),
+            child: Text('$day', style: AppText.SubHeader_Regular.copyWith(color: textColor)),
           ),
         ),
       ),
@@ -339,7 +341,7 @@ class AttendanceCalendarSection extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${detail.time} WIB', style: AppText.SubHeading),
+                  Text('${detail.time} WIB', style: AppText.SubHeader_SemiBold),
                   const SizedBox(height: 4),
                   Text('Keterangan: ${detail.keterangan}', style: AppText.Body2),
                   const SizedBox(height: 4),

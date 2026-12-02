@@ -1,21 +1,6 @@
 import 'package:get/get.dart';
 import 'package:monisa/app/data/services/presensi_service.dart';
 
-enum StatusPresensi {
-  hadir,
-  izin,
-  sakit,
-  alpha,
-  libur,
-}
-
-class PresensiHari {
-  final int tanggal;
-  final StatusPresensi status;
- 
-  PresensiHari({required this.tanggal, required this.status});
-}
-
 class RekapKehadiran {
   final int hadir;
   final int izin;
@@ -33,7 +18,6 @@ class RekapKehadiran {
 }
 
 class PresensiController extends GetxController {
-  //TODO: Implement PresensiController
   final PresensiService _presensiService = PresensiService();
   final focusedMonth = DateTime.now().obs;
   final selectedSemester = 'Semester 4'.obs;
@@ -47,17 +31,27 @@ class PresensiController extends GetxController {
   ];
 
   // Info presensi terkini
-  final String hariIni = "Jum'at";
-  final String tanggalHariIni = "15 Mei 2026";
-  final String lokasiKelas = "Lorem Ipsum";
-  final String waktuMasuk = "08:06:15";
-  final String keterangan = "Sakit";
-  final int jumlahLampiran = 2;
+  final hariIni = ''.obs;
+  final tanggalHariIni = ''.obs;
+  final lokasiKelas = '-'.obs;
+  final waktuMasuk = '--:--:--'.obs;
+  final keterangan = '-'.obs;
+  final jumlahLampiran = 0.obs;
+  final sudahPresensi = false.obs;
+
+  static const _hari = [
+    'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu', 'Minggu',
+  ];
+
+  static const _bulan = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+  ];
 
   final RxMap<DateTime, String> attendanceStatus = <DateTime, String>{}.obs;
   final RxBool isLoadingAttendance = false.obs;
 
-  // Rekap
+  // Rekap (statis)
   final int rekapHadir = 125;
   final int rekapIzin = 4;
   final int rekapSakit = 3;
@@ -66,23 +60,76 @@ class PresensiController extends GetxController {
 
   int get rekapTotal => rekapHadir + rekapIzin + rekapSakit + rekapAlpha + rekapLibur;
 
-  final count = 0.obs;
   @override
   void onInit() {
     super.onInit();
+    fetchToday();
   }
 
-  @override
-  void onReady() {
-    super.onReady();
+  void _setToday(DateTime now) {
+    hariIni.value = _hari[now.weekday - 1];
+    tanggalHariIni.value = '${now.day} ${_bulan[now.month - 1]} ${now.year}';
   }
 
-  @override
-  void onClose() {
-    super.onClose();
+  String _rombelName(Map? item) {
+    if (item == null) return '-';
+    final name = item['rombel_name'] ??
+        (item['rombel'] is Map ? item['rombel']['name'] : null);
+    return name?.toString() ?? '-';
   }
 
-  void increment() => count.value++;
+  String _capitalize(String s) =>
+      s.isEmpty ? '-' : s[0].toUpperCase() + s.substring(1);
+
+  /// Isi kartu info dengan presensi hari ini.
+  Future<void> fetchToday() async {
+    final now = DateTime.now();
+    _setToday(now);
+
+    try {
+      final result = await _presensiService.getAttendances(
+        year: now.year,
+        month: now.month,
+      );
+
+      if (result['success'] != true || result['data'] is! List) return;
+
+      final list = (result['data'] as List).whereType<Map>().toList();
+
+      Map? today;
+      Map? latest; // data diurutkan terbaru lebih dulu
+
+      for (final item in list) {
+        final d = DateTime.tryParse(item['tanggal']?.toString() ?? '');
+        if (d == null) continue;
+
+        latest ??= item;
+
+        if (d.year == now.year && d.month == now.month && d.day == now.day) {
+          today = item;
+          break;
+        }
+      }
+
+      // Rombel diambil dari presensi hari ini, atau presensi terakhir bulan ini.
+      lokasiKelas.value = _rombelName(today ?? latest);
+
+      if (today != null) {
+        sudahPresensi.value = true;
+        waktuMasuk.value = today['jam']?.toString() ?? '--:--:--';
+        keterangan.value = _capitalize(today['status']?.toString() ?? '');
+        jumlahLampiran.value =
+            (today['lampiran_url'] ?? today['lampiran']) != null ? 1 : 0;
+      } else {
+        sudahPresensi.value = false;
+        waktuMasuk.value = '--:--:--';
+        keterangan.value = '-';
+        jumlahLampiran.value = 0;
+      }
+    } catch (e) {
+      print('fetchToday error: $e');
+    }
+  }
 
   Future<void> fetchAttendance(int year, int month) async {
     try {
@@ -130,5 +177,15 @@ class PresensiController extends GetxController {
     } finally {
       isLoadingAttendance.value = false;
     }
+  }
+
+  @override
+  void onReady() {
+    super.onReady();
+  }
+
+  @override
+  void onClose() {
+    super.onClose();
   }
 }

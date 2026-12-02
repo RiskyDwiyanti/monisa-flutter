@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:monisa/app/modules/teacher/kelas/class_info/views/widget/info_widgets.dart';
 import 'package:monisa/app/modules/teacher/kelas/class_teacher/controllers/class_teacher_controller.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
@@ -37,7 +38,7 @@ class TeacherKelasCard extends StatelessWidget {
 
   String get _studentsLabel {
     if (students.isEmpty) return 'Belum ada siswa';
-    final first = students.first.name;
+    final first = students.first.shortName;
     final others = studentsCount - 1;
     return others > 0 ? '$first dan $others lainnya' : first;
   }
@@ -131,7 +132,7 @@ class TeacherKelasCard extends StatelessWidget {
                                 children: [
                                   _StackedAvatars(
                                     students: students,
-                                    borderColor: AppColors.black,
+                                    bgColor: bgColor,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
@@ -161,20 +162,21 @@ class TeacherKelasCard extends StatelessWidget {
   }
 }
 
-/// Maksimal 3 avatar bertumpuk. Jika tidak ada foto -> inisial nama.
+/// Maksimal 3 avatar bertumpuk. Ada foto -> foto. Tidak ada -> inisial berwarna.
 class _StackedAvatars extends StatelessWidget {
   final List<StudentPreview> students;
-  final Color borderColor;
+  final Color bgColor;
 
-  const _StackedAvatars({required this.students, required this.borderColor});
+  const _StackedAvatars({required this.students, required this.bgColor});
 
   static const double _size = 32;
-  static const double _overlap = 20; // jarak antar avatar (size - overlap)
-  static const _fallbackColors = [
-    Color(0xFFF5C6AA),
-    Color(0xFFF0D890),
-    Color(0xFFB9CFD8),
-  ];
+  static const double _overlap = 20; // jarak antar avatar
+
+  /// Warna acak tapi tetap per siswa, dan tidak sama dengan warna kartu.
+  Color _colorFor(StudentPreview s) {
+    final palette = kAvatarPalette.where((c) => c != bgColor).toList();
+    return palette[s.id.abs() % palette.length];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -189,30 +191,11 @@ class _StackedAvatars extends StatelessWidget {
           for (int i = 0; i < shown.length; i++)
             Positioned(
               left: i * _overlap,
-              child: Container(
-                width: _size,
-                height: _size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _fallbackColors[i % _fallbackColors.length],
-                  border: Border.all(color: borderColor, width: 1),
-                  image: shown[i].photoUrl != null
-                      ? DecorationImage(
-                          image: NetworkImage(shown[i].photoUrl!),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
-                ),
-                alignment: Alignment.center,
-                child: shown[i].photoUrl == null
-                    ? Text(
-                        shown[i].name.isNotEmpty
-                            ? shown[i].name[0].toUpperCase()
-                            : '?',
-                        style: AppText.Body1_SemiBold
-                            .copyWith(color: AppColors.black),
-                      )
-                    : null,
+              child: InfoAvatar(
+                url: shown[i].photoUrl,
+                name: shown[i].name,
+                size: _size,
+                color: _colorFor(shown[i]),
               ),
             ),
         ],

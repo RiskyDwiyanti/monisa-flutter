@@ -30,7 +30,7 @@ class NilaiSection extends StatelessWidget {
               },
               child: Text(
                 'Selengkapnya',
-                style: AppText.Body.copyWith(
+                style: AppText.SubHeader_SemiBold.copyWith(
                   decoration: TextDecoration.underline,
                 ),
               ),
@@ -42,7 +42,7 @@ class NilaiSection extends StatelessWidget {
 
         Text(
           'Cek rekap nilai anak di sini.',
-          style: AppText.SubHeading,
+          style: AppText.SubHeader_Regular,
         ),
 
         const SizedBox(height: 12),
@@ -64,7 +64,7 @@ class NilaiSection extends StatelessWidget {
               columnWidths: const {
                 0: FlexColumnWidth(3),
                 1: FlexColumnWidth(2),
-                2: FlexColumnWidth(2),
+                2: FlexColumnWidth(3),
               },
               border: TableBorder.all(
                 color: AppColors.black,
@@ -100,12 +100,12 @@ class NilaiSection extends StatelessWidget {
   Widget _buildHeaderCell(String text) {
     return Padding(
       padding: const EdgeInsets.symmetric(
-        vertical: 12,
+        vertical: 10,
         horizontal: 12,
       ),
       child: Text(
         text,
-        style: AppText.body_grafik,
+        style: AppText.Body1_SemiBold.copyWith(color: AppColors.white),
       ),
     );
   }
@@ -142,7 +142,7 @@ class NilaiSection extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: AppText.Body,
+        style: AppText.Body1_Regular,
       ),
     );
   }

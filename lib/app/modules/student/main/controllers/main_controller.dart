@@ -4,7 +4,9 @@ class MainController extends GetxController {
   //TODO: Implement MainController
   var selectedIndex = 0.obs;
 
-  void changeIndex(int index) => selectedIndex.value = index;
+  void changeIndex(int index) {
+    selectedIndex.value = index;
+  } 
 
   final count = 0.obs;
   @override

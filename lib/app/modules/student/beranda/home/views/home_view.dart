@@ -3,6 +3,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:monisa/app/modules/student/beranda/home/views/widgets/calendar.dart';
 import 'package:monisa/app/modules/student/beranda/home/views/widgets/tugas_card.dart';
+import 'package:monisa/app/modules/student/main/controllers/main_controller.dart';
+import 'package:monisa/app/routes/app_pages.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 import '../controllers/home_controller.dart';
@@ -68,26 +70,33 @@ class HomeView extends GetView<HomeController> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Obx(() => Text(
+            Expanded(
+              child: Obx(() => Text(
                   'Selamat ${controller.getGreeting()}, ${controller.name.value}!',
                   style: AppText.Header1,
                 )),
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.black, width: 1.5),
-              ),
-              child: Center(
-                child: SvgPicture.asset(
-                  'assets/icons/bell_icon.svg',
-                  width: 22,
-                  height: 22,
+            ),
+            GestureDetector(
+              onTap: () {
+                Get.toNamed(Routes.NOTIFICATION, arguments: {'role': 'student'});
+              },
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.black, width: 1.5),
+                ),
+                child: Center(
+                  child: SvgPicture.asset(
+                    'assets/icons/bell_icon.svg',
+                    width: 22,
+                    height: 22,
+                  ),
                 ),
               ),
-            ),
+            )
           ],
         ),
       ),
@@ -98,6 +107,7 @@ class HomeView extends GetView<HomeController> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // ======== HEADER ========
         Padding(
           padding: const EdgeInsets.only(left: 20),
           child: Column(
@@ -108,10 +118,12 @@ class HomeView extends GetView<HomeController> {
                 children: [
                   Text('Daftar Tugas', style: AppText.Header2),
                   GestureDetector(
-                    onTap: () {},
+                    onTap: () {
+                      Get.toNamed(Routes.DAFTAR_TUGAS);
+                    },
                     child: Text(
                       'Lihat Semua',
-                      style: AppText.Body_Bold.copyWith(
+                      style: AppText.SubHeader_SemiBold.copyWith(
                         decoration: TextDecoration.underline,
                       ),
                     ),
@@ -119,36 +131,64 @@ class HomeView extends GetView<HomeController> {
                 ],
               ),
               const SizedBox(height: 4),
-              Text('Yuk kerjakan tugas-tugasmu!', style: AppText.Body2),
+              Text('Yuk kerjakan tugas-tugasmu!', style: AppText.SubHeader_Regular),
             ],
           ),
         ),
         const SizedBox(height: 12),
-        Transform.translate(
-          offset: const Offset(20, 0),
-          child: SizedBox(
+        Obx(() {
+          final tasks = controller.tasks;
+
+          // Loading awal (belum ada data sama sekali)
+          if (controller.isLoading.value && tasks.isEmpty) {
+            return const SizedBox(
+              height: 170,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+
+          // Kosong
+          if (tasks.isEmpty) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Text(
+                'Tidak ada tugas atau kuis yang perlu dikerjakan.',
+                style: AppText.Body2,
+              ),
+            );
+          }
+
+          final count = tasks.length > 2 ? 2 : tasks.length;
+
+          // Ada data
+          return SizedBox(
             height: 170,
-            child: ListView(
+            child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              children: [
-                TugasCard(
-                  title: 'Rangkuman: Silsilah Kerajaan Mataram',
-                  subject: 'Sejarah',
-                  deadline: '10 Mei 2026, 23:59',
-                  status: 'Ditugaskan',
-                  bgColor: AppColors.Butter,
-                ),
-                TugasCard(
-                  title: 'Lembar Kerja SPLTV',
-                  subject: 'Matematika',
-                  deadline: '8 Mei 2026, 21:00',
-                  status: 'Terlambat',
-                  bgColor: AppColors.Sky,
-                ),
-              ],
+              padding: const EdgeInsets.only(left: 20, right: 8),
+              itemCount: count,
+              itemBuilder: (_, i) {
+                final t = tasks[i];
+
+                return GestureDetector(
+                  onTap: () {
+                    Get.toNamed(
+                      Routes.DETAIL_TUGAS,
+                      arguments: t.toDetailArguments(),
+                    )?.then((_) => controller.fetchHomeData(silent: true));
+                  },
+                  child: TugasCard(
+                    title: t.title,
+                    subject: t.subjectName,
+                    deadline: t.deadlineLabel,
+                    status: t.statusLabel,
+                    bgColor: t.bgColor,
+                  ),
+                );
+              },
             ),
-          ),
-        ),
+          );
+        },)
       ],
     );
   }
@@ -161,118 +201,145 @@ class HomeView extends GetView<HomeController> {
         children: [
           Text('Presensi', style: AppText.Header2),
           const SizedBox(height: 4),
-          Text(
-            'Jangan lupa catat presensimu hari ini, ya!',
-            style: AppText.Body2,
-          ),
+          Obx(() => Text(
+                controller.presensiHariIni.value != null
+                    ? 'Presensimu hari ini sudah tercatat.' : 'Jangan lupa catat presensimu hari ini, ya!',
+                style: AppText.SubHeader_Regular,
+              )),
           const SizedBox(height: 12),
-          Container(
-            height: 130,
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.black, width: 1),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: Row(
-                children: [
+          Obx(() {
+            final p = controller.presensiHariIni.value;
+            final open = controller.presensiDibuka.value;
+            return _presensiCard(p, open);
+          }),
+        ],
+      ),
+    );
+  }
 
-                  // ===== BAGIAN 1: STRIP ORANGE =====
-                  Container(
-                    width: 18,
-                    decoration: BoxDecoration(
-                      color: AppColors.Tangerine,
-                      border: Border(
-                        right: BorderSide(
-                          color: AppColors.black,
-                          width: 1,
-                        ),
-                      )
-                    ),
-                  ),
+  Widget _presensiCard(PresensiHariIni? p, bool open) {
+    final done = p != null;
+    final canScan = !done && open;
 
-                  // ===== BAGIAN 2: INFO (PUTIH) =====
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 14),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Obx(() => RichText(
-                                text: TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: controller.currentTime.value,
-                                      style: AppText.Header2,
-                                    ),
-                                    TextSpan(
-                                      text: ' WIB',
-                                      style: AppText.Body2,
-                                    ),
-                                  ],
-                                ),
-                              )),
-                          const SizedBox(height: 6),
-                          Text('Keterangan: Sakit', style: AppText.Body2),
-                          const SizedBox(height: 8),
-                          Row(
-                            children: [
-                              SvgPicture.asset(
-                                'assets/icons/attachments_icon.svg',
-                                width: 17,
-                                height: 17,
-                                color: AppColors.black
-                              ),
-                              const SizedBox(width: 4),
-                              Text('2 Lampiran', style: AppText.Body2),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // ===== GARIS PUTUS-PUTUS =====
-                  SizedBox(
-                    width: 20,
-                    height: double.infinity,
-                    child: CustomPaint(
-                      painter: _DashedLinePainter(),
-                    ),
-                  ),
-
-                  // ===== BAGIAN 3: QR (PUTIH) =====
-                  GestureDetector(
-                    onTap: () {},
-                    child: SizedBox(
-                      width: 95,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/scanner_icon.svg',
-                            width: 35,
-                            height: 35,
-                            color: AppColors.black
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            'Scan QR\nPresensi',
-                            textAlign: TextAlign.center,
-                            style: AppText.Body1_SemiBold,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+    return Container(
+      height: 130,
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.black, width: 1),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: Row(
+          children: [
+            // ===== STRIP =====
+            Container(
+              width: 18,
+              decoration: BoxDecoration(
+                color: done ? AppColors.Electric : AppColors.Tangerine,
+                border: Border(
+                  right: BorderSide(color: AppColors.black, width: 1),
+                ),
               ),
             ),
-          ),
-        ],
+
+            // ===== INFO =====
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (done)
+                      RichText(
+                        text: TextSpan(children: [
+                          TextSpan(text: p.jamShort, style: AppText.Header2),
+                          TextSpan(text: ' WIB', style: AppText.Body2),
+                        ]),
+                      )
+                    else
+                      Obx(() => RichText(
+                            text: TextSpan(children: [
+                              TextSpan(
+                                text: controller.currentTime.value,
+                                style: AppText.Header2,
+                              ),
+                              TextSpan(text: ' WIB', style: AppText.Body2),
+                            ]),
+                          )),
+                    const SizedBox(height: 6),
+                    Text(
+                      done
+                          ? 'Keterangan: ${p.statusLabel}'
+                          : (open ? 'Belum presensi' : 'Presensi belum dibuka'),
+                      style: AppText.SubHeader_Regular,
+                    ),
+                    if (done && p.lampiranUrl != null) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          SvgPicture.asset(
+                            'assets/icons/attachments_icon.svg',
+                            width: 17,
+                            height: 17,
+                            color: AppColors.black,
+                          ),
+                          const SizedBox(width: 4),
+                          Text('1 Lampiran', style: AppText.Body1_Regular),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+
+            // ===== GARIS PUTUS-PUTUS =====
+            SizedBox(
+              width: 20,
+              height: double.infinity,
+              child: CustomPaint(painter: _DashedLinePainter()),
+            ),
+
+            // ===== TOMBOL QR =====
+            GestureDetector(
+              onTap: canScan
+                  ? () {
+                      // TODO: ganti dengan route halaman scan/tambah presensi.
+                      // Refresh setelah kembali agar kartu & kalender ikut berubah.
+                      Get.toNamed(Routes.SCAN_QR)
+                          ?.then((_) => controller.fetchHomeData(silent: true));
+                    }
+                  : null,
+              child: Opacity(
+                opacity: canScan || done ? 1 : 0.4,
+                child: SizedBox(
+                  width: 95,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      done
+                          ? const Icon(Icons.check_circle_outline, size: 35)
+                          : SvgPicture.asset(
+                              'assets/icons/scanner_icon.svg',
+                              width: 35,
+                              height: 35,
+                              color: AppColors.black,
+                            ),
+                      const SizedBox(height: 8),
+                      Text(
+                        done ? 'Sudah\nPresensi' : 'Scan QR\nPresensi',
+                        textAlign: TextAlign.center,
+                        style: AppText.Body1_SemiBold,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -288,10 +355,12 @@ class HomeView extends GetView<HomeController> {
             children: [
               Text('Kalender Kehadiran', style: AppText.Header2),
               GestureDetector(
-                onTap: () {},
+                onTap: () {
+                  Get.find<MainController>().changeIndex(2);
+                },
                 child: Text(
                   'Selengkapnya',
-                  style: AppText.Body_Bold.copyWith(
+                  style: AppText.SubHeader_SemiBold.copyWith(
                     decoration: TextDecoration.underline,
                   ),
                 ),
@@ -299,7 +368,7 @@ class HomeView extends GetView<HomeController> {
             ],
           ),
           const SizedBox(height: 4),
-          Text('Cek histori kehadiranmu di sini.', style: AppText.Body2),
+          Text('Cek histori kehadiranmu di sini.', style: AppText.SubHeader_Regular),
           const SizedBox(height: 12),
           Calendar(),
         ],

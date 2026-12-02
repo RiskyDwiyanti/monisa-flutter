@@ -2,22 +2,30 @@ import 'dart:ui';
 
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
-import 'package:monisa/app/data/services/teacher_class_service.dart';
+import 'package:monisa/app/data/services/teacher/teacher_class_service.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 
 class StudentPreview {
+  final int id;
   final String name;
   final String? photoUrl;
 
-  StudentPreview({required this.name, this.photoUrl});
+  StudentPreview({this.id = 0, required this.name, this.photoUrl});
 
-  // factory StudentPreview.fromJson(Map<String, dynamic> json) {
-  //   final user = json['user'] as Map<String, dynamic>?;
-  //   return StudentPreview(
-  //     name: (json['name'] ?? user?['name'] ?? '-').toString(),
-  //     photoUrl: (json['photo'] ?? user?['photo']) as String?,
-  //   );
-  // }
+  factory StudentPreview.fromJson(Map<String, dynamic> json) {
+    return StudentPreview(
+      id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      name: (json['name'] ?? '-').toString(),
+      photoUrl: json['photo']?.toString(),
+    );
+  }
+
+  /// "Aditya Setiawan" -> "Aditya S."
+  String get shortName {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.length < 2) return name;
+    return '${parts[0]} ${parts[1][0].toUpperCase()}.';
+  }
 }
 
 class TeacherClassModel {
@@ -50,6 +58,19 @@ class TeacherClassModel {
     final schoolMapel = json['school_mapel'] as Map<String, dynamic>?;
     final masterMapel = schoolMapel?['master_mapel'] as Map<String, dynamic>?;
 
+    final schoolMajor = rombel?['school_major'] as Map<String, dynamic>?;
+    final major = schoolMajor?['major'] as Map<String, dynamic>?;
+
+    final jenjang = (rombel?['jenjang'] ?? '').toString();
+    // pakai 'code' kalau ada, fallback ke 'name'
+    final jurusanKode = (major?['kode_jur'] ?? major?['name'] ?? '').toString();
+    final namaRombel = (rombel?['name'] ?? '-').toString();
+
+    // Susun: "XI IPA A" — lewati bagian yang kosong
+    final rombelDisplay = [jenjang, jurusanKode, namaRombel]
+        .where((e) => e.trim().isNotEmpty)
+        .join(' ');
+
     return TeacherClassModel(
       id: json['id'] as int,
       name: (json['name'] ?? '').toString(),
@@ -62,11 +83,13 @@ class TeacherClassModel {
               json['name'] ??
               '-')
           .toString(),
-      rombelName: (rombel?['name'] ?? '-').toString(),
+      rombelName: rombelDisplay.isEmpty ? '-' : rombelDisplay,
 
-      // TODO: ganti dengan data dari API saat backend sudah mengirim siswa
-      studentsCount: ClassTeacherController.dummyStudentsCount,
-      studentPreviews: ClassTeacherController.dummyStudents,
+      studentsCount: int.tryParse(json['students_count']?.toString() ?? '') ?? 0,
+      studentPreviews: (json['student_previews'] as List? ?? [])
+          .whereType<Map>()
+          .map((e) => StudentPreview.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
     );
   }
 }
@@ -74,14 +97,6 @@ class TeacherClassModel {
 class ClassTeacherController extends GetxController {
   //TODO: Implement ClassTeacherController
   final _service = TeacherClassService();
-
-  // ===== Data siswa statis sementara =====
-  static const int dummyStudentsCount = 32; // "Aditya S. dan 31 lainnya"
-  static final List<StudentPreview> dummyStudents = [
-    StudentPreview(name: 'Aditya S.'),
-    StudentPreview(name: 'Bima P.'),
-    StudentPreview(name: 'Tania R.'),
-  ];
 
   final classes = <TeacherClassModel>[].obs;
   final isLoading = false.obs;
