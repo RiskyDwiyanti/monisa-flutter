@@ -145,15 +145,32 @@ class PresensiParentView extends GetView<PresensiParentController> {
                       style: AppText.Body1_Regular,
                     ),
                     const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(Icons.attach_file, size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${controller.jumlahLampiran} Lampiran',
-                          style: AppText.Body1_Regular,
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: controller.jumlahLampiran > 0
+                          ? controller.openLampiran
+                          : null,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.attach_file, size: 16),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                '${controller.jumlahLampiran} Lampiran',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.Body1_Regular.copyWith(
+                                  decoration: controller.jumlahLampiran > 0
+                                      ? TextDecoration.underline
+                                      : TextDecoration.none,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ],
                 ),

@@ -8,7 +8,7 @@ import '../../controllers/detail_tugas_controller.dart';
 class TugasSubmissionCard extends StatelessWidget {
   final TugasDetail detail;
   final TugasSubmission submission;
-  final ValueChanged<String> onOpenFile;
+  final ValueChanged<TugasFile> onOpenFile;
 
   const TugasSubmissionCard({
     super.key,
@@ -61,7 +61,7 @@ class TugasSubmissionCard extends StatelessWidget {
           if (submission.files.isNotEmpty) ...[
             const SizedBox(height: 14),
             ...submission.files.map(
-              (f) => _FileTile(file: f, onTap: () => onOpenFile(f.url)),
+              (f) => _FileTile(file: f, onTap: () => onOpenFile(f)),
             ),
           ],
         ],
@@ -79,6 +79,7 @@ class _FileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.only(bottom: 8),

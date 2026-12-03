@@ -138,7 +138,7 @@ class StudentTask {
       };
 }
 
-class HomeController extends GetxController {
+class HomeController extends GetxController with WidgetsBindingObserver{
   final HomeService _service = HomeService();
 
   final name = ''.obs;
@@ -156,12 +156,20 @@ class HomeController extends GetxController {
   final tasks = <StudentTask>[].obs;
 
   Timer? _clock;
+  Timer? _autoRefresh;
+  bool _isAutoRefreshing = false;
+  int _requestId = 0; // untuk mengabaikan respons lama
 
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     _tick();
     _clock = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
+    _autoRefresh = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => refreshSilently(),
+    );
     fetchHomeData();
   }
 
@@ -172,8 +180,28 @@ class HomeController extends GetxController {
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     _clock?.cancel();
+    _autoRefresh?.cancel();
     super.onClose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) refreshSilently();
+  }
+
+  Future<void> refreshSilently() async {
+    if (_isAutoRefreshing || isLoading.value || isChangingMonth.value) return;
+    _isAutoRefreshing = true;
+    await fetchHomeData(silent: true);
+    _isAutoRefreshing = false;
+  }
+
+  /// Buka halaman lain, lalu muat ulang saat kembali.
+  Future<void> openAndRefresh(String route, {dynamic arguments}) async {
+    await Get.toNamed(route, arguments: arguments);
+    await fetchHomeData(silent: true);
   }
 
   void _tick() {
@@ -184,11 +212,14 @@ class HomeController extends GetxController {
 
   final isChangingMonth = false.obs;
 
-  Future<void> fetchHomeData({bool silent = false, DateTime? month}) async {
+    Future<void> fetchHomeData({bool silent = false, DateTime? month}) async {
     final target = month ?? focusedMonth.value;
+    final requestId = ++_requestId;
 
-    if (!silent) isLoading.value = true;
-    errorMessage.value = null;
+    if (!silent) {
+      isLoading.value = true;
+      errorMessage.value = null;
+    }
 
     try {
       final res = await _service.getStudentHome(
@@ -196,8 +227,12 @@ class HomeController extends GetxController {
         month: target.month,
       );
 
+      // Sudah ada permintaan yang lebih baru
+      if (requestId != _requestId) return;
+
       if (res['success'] == true && res['data'] is Map) {
         final data = Map<String, dynamic>.from(res['data']);
+        errorMessage.value = null;
 
         name.value = data['siswa']?['nama']?.toString() ?? '';
 
@@ -218,14 +253,14 @@ class HomeController extends GetxController {
           (data['tugas'] as List? ?? [])
               .map((e) => StudentTask.fromJson(Map<String, dynamic>.from(e))),
         );
-      } else {
+      } else if (!silent) {
         errorMessage.value = res['message']?.toString();
       }
     } catch (e) {
-      errorMessage.value = 'Gagal memuat data beranda.';
+      if (!silent) errorMessage.value = 'Gagal memuat data beranda.';
       debugPrint('fetchHomeData error: $e');
     } finally {
-      isLoading.value = false;
+      if (requestId == _requestId) isLoading.value = false;
     }
   }
 

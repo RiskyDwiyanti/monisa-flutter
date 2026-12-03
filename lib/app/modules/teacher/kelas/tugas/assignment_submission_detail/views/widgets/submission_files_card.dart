@@ -63,7 +63,8 @@ class _FileTile extends StatelessWidget {
     final isImage = _isImage(name) || _isImage(url);
 
     return GestureDetector(
-      onTap: () => openFileExternally(url),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => openFileExternally(url, fileName: name),
       child: SizedBox(
         width: width,
         child: Column(

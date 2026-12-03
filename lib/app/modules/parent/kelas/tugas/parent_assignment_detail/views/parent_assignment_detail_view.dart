@@ -89,6 +89,7 @@ class ParentAssignmentDetailView
           runSpacing: spacing,
           children: files.map((file) {
             return GestureDetector(
+              behavior: HitTestBehavior.opaque,
               onTap: () => controller.openFile(file),
               child: SizedBox(
                 width: tileWidth,
@@ -103,10 +104,14 @@ class ParentAssignmentDetailView
                         border: Border.all(color: AppColors.black, width: 1),
                       ),
                       child: (file.isImage && file.url.isNotEmpty)
-                          ? Image.network(
-                              file.url,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => _buildDocLogo(file),
+                          ? IgnorePointer(
+                              child: Image.network(
+                                file.url,
+                                fit: BoxFit.cover,
+                                webHtmlElementStrategy:
+                                    WebHtmlElementStrategy.prefer,
+                                errorBuilder: (_, __, ___) => _buildDocLogo(file),
+                              ),
                             )
                           : _buildDocLogo(file),
                     ),

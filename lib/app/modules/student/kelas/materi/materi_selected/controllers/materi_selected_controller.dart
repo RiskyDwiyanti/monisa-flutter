@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:monisa/app/data/services/student/student_materi_service.dart';
 import 'package:monisa/app/modules/teacher/kelas/class_info/views/widget/info_widgets.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 int _toInt(dynamic v) => int.tryParse(v?.toString() ?? '') ?? 0;
 
@@ -156,16 +156,15 @@ class MateriSelectedController extends GetxController {
 
   /// Buka file (gambar maupun dokumen) di tab/aplikasi baru.
   Future<void> openFile(MateriFileItem file) async {
-    if (file.url.isEmpty) return;
+    var name = file.originalName;
+    final ext = file.extension;
 
-    final ok = await launchUrl(
-      Uri.parse(file.url),
-      mode: LaunchMode.externalApplication,
-    );
-
-    if (!ok) {
-      Get.snackbar('Gagal', 'File tidak dapat dibuka.');
+    // Pastikan nama file punya ekstensi agar dikenali aplikasi lain.
+    if (ext.isNotEmpty && !name.toLowerCase().endsWith('.$ext')) {
+      name = '$name.$ext';
     }
+
+    await openFileExternally(file.url, fileName: name);
   }
 
   @override

@@ -134,7 +134,11 @@ class _DetailTugasBodyState extends State<_DetailTugasBody>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TugasMainCard(detail: d, guruFade: _guruFadeAnim),
+            TugasMainCard(
+              detail: d, 
+              guruFade: _guruFadeAnim,
+              onOpenFile: ctrl.openFile,
+            ),
             const SizedBox(height: 16),
             _buildAction(d),
           ],
@@ -145,7 +149,10 @@ class _DetailTugasBodyState extends State<_DetailTugasBody>
 
   /// Memilih bagian di bawah kartu utama sesuai kondisi tugas/kuis.
   Widget _buildAction(TugasDetail d) {
-    // 1. Sudah dikumpulkan -> tampilkan jawaban & nilai
+    // 1. Kuis -> ditangani terpisah, tidak pernah masuk ke alur upload
+    if (d.isQuiz) return _buildQuizAction(d);
+
+    // 2. Tugas sudah dikumpulkan -> tampilkan jawaban & nilai
     if (d.submission != null) {
       return TugasSubmissionCard(
         detail: d,
@@ -154,20 +161,45 @@ class _DetailTugasBodyState extends State<_DetailTugasBody>
       );
     }
 
-    // 2. Tenggat lewat -> tidak bisa dikerjakan
+    // 3. Tenggat lewat -> tidak bisa dikerjakan
     if (d.isPastDeadline) {
       return const TugasNoticeBox(
         message: 'Batas waktu pengumpulan telah berakhir.',
       );
     }
 
-    // 3. Kuis -> tombol Kerjakan
-    if (d.isQuiz) {
-      return TugasPrimaryButton(label: 'Kerjakan', onTap: ctrl.onKerjakan);
-    }
-
     // 4. Tugas biasa -> tombol Tambahkan tugas / form upload
     return _buildUploadFlow();
+  }
+
+  Widget _buildQuizAction(TugasDetail d) {
+    return Obx(() {
+      final done = ctrl.isQuizDone;
+
+      if (!done && d.isPastDeadline) {
+        return const TugasNoticeBox(
+          message: 'Batas waktu pengerjaan kuis telah berakhir.',
+        );
+      }
+
+      return Column(
+        children: [
+          // Nilai kuis (jika data pengerjaan dikirim API)
+          if (d.submission != null) ...[
+            TugasSubmissionCard(
+              detail: d,
+              submission: d.submission!,
+              onOpenFile: ctrl.openFile,
+            ),
+            const SizedBox(height: 16),
+          ],
+          TugasPrimaryButton(
+            label: done ? 'Sudah dikerjakan' : 'Kerjakan',
+            onTap: done ? null : ctrl.onKerjakan,
+          ),
+        ],
+      );
+    });
   }
 
   Widget _buildUploadFlow() {

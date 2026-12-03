@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:monisa/app/data/services/presensi_service.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 enum StatusPresensi {
   hadir,
@@ -200,9 +201,9 @@ class PresensiParentController extends GetxController {
           tanggal: tanggal,
           status: data['status']?.toString().toLowerCase() ?? '',
           jam: data['jam']?.toString(),
-          lokasiKelas: data['rombel']?['nama']?.toString(),
+          lokasiKelas: data['rombel']?['name']?.toString(),
           keterangan: data['keterangan']?.toString(),
-          lampiran: data['lampiran']?.toString(),
+                    lampiran: _parseLampiran(data['lampiran_url'] ?? data['lampiran']),
         );
       } else {
         Get.snackbar(
@@ -222,5 +223,31 @@ class PresensiParentController extends GetxController {
       isLoadingLatestAttendance.value = false;
     }
   }
+
+  /// Ubah path lampiran dari API menjadi URL penuh.
+  String? _parseLampiran(dynamic value) {
+    var raw = value?.toString().trim() ?? '';
+    if (raw.isEmpty) return null;
+
+    if (!raw.startsWith('http') && !raw.startsWith('/')) {
+      raw = raw.startsWith('storage/') ? '/$raw' : '/storage/$raw';
+    }
+    return resolveFileUrl(raw);
+  }
+
+  /// Unduh lampiran lalu buka dengan aplikasi di luar Monisa.
+  Future<void> openLampiran() async {
+    final url = infoPresensi.value?.lampiran;
+    if (url == null || url.isEmpty) return;
+
+    print('Buka lampiran: $url');
+
+    final segments = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+    await openFileExternally(
+      url,
+      fileName: segments.isNotEmpty ? segments.last : 'lampiran.jpg',
+    );
+  }
+
 }
 

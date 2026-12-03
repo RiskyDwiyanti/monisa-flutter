@@ -3,8 +3,15 @@ import 'package:get/get.dart';
 import 'package:monisa/app/data/services/student/student_quiz_service.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 int _toInt(dynamic v) => int.tryParse(v?.toString() ?? '') ?? 0;
+
+String? _parseImage(Map<String, dynamic> json) {
+  final raw = (json['image_url'] ?? json['image'])?.toString().trim() ?? '';
+  if (raw.isEmpty) return null;
+  return resolveFileUrl(raw);
+}
 
 // ===== MODEL =====
 class KuisOption {
@@ -17,7 +24,7 @@ class KuisOption {
   factory KuisOption.fromJson(Map<String, dynamic> json) => KuisOption(
         id: _toInt(json['id']),
         text: (json['option_text'] ?? json['option'] ?? '').toString(),
-        image: json['image']?.toString(),
+        image: _parseImage(json),
       );
 }
 
@@ -40,7 +47,7 @@ class KuisQuestion {
         id: _toInt(json['id']),
         question: (json['question'] ?? '').toString(),
         type: (json['type'] ?? 'multiple_choice').toString(),
-        image: json['image']?.toString(),
+        image: _parseImage(json),
         options: (json['options'] as List? ?? [])
             .whereType<Map>()
             .map((e) => KuisOption.fromJson(Map<String, dynamic>.from(e)))

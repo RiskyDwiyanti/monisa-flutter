@@ -201,7 +201,7 @@ class TambahPresensiController extends GetxController {
                     const SizedBox(height: 12),
                     Text(
                       "Pastikan kamu sudah yakin dengan jawabanmu.",
-                      style: AppText.Body2,
+                      style: AppText.Body1_Regular,
                     ),
                     const SizedBox(height: 24),
                     Row(

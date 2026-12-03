@@ -61,8 +61,9 @@ class PresensiView extends GetView<PresensiController> {
             child: Row(
               children: [
                 GestureDetector(
-                  onTap: () {
-                    Get.toNamed(Routes.TAMBAH_PRESENSI);
+                  onTap: () async {
+                    await Get.toNamed(Routes.TAMBAH_PRESENSI);
+                    controller.fetchToday();
                   },
                   child: SvgPicture.asset(
                     'assets/icons/plus_icon.svg',
@@ -162,15 +163,29 @@ class PresensiView extends GetView<PresensiController> {
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Icon(Icons.attach_file, size: 16),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${controller.jumlahLampiran.value} Lampiran',
-                          style: AppText.Body1_Regular,
-                        ),
-                      ],
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: controller.jumlahLampiran.value > 0
+                          ? controller.openLampiran
+                          : null,
+                      child: Row(
+                        children: [
+                          const Icon(Icons.attach_file, size: 16),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              '${controller.jumlahLampiran.value} Lampiran',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.Body1_Regular.copyWith(
+                                decoration: controller.jumlahLampiran.value > 0
+                                    ? TextDecoration.underline
+                                    : TextDecoration.none,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 )),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:monisa/app/modules/teacher/kelas/quiz/quiz_submission_detail/views/widgets/quiz_image_preview.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
@@ -44,14 +45,7 @@ class QuizOptionTile extends StatelessWidget {
                 Text(option.text, style: AppText.Body1_Regular.copyWith(color: fg)),
                 if (option.image != null && option.image!.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      option.image!,
-                      height: 100,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  ),
+                  QuizImagePreview(path: option.image!, maxHeight: 150),
                 ],
               ],
             ),
