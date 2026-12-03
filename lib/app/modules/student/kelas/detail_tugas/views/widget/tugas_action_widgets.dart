@@ -3,6 +3,7 @@ import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
 /// Tombol oranye utama. [icon] opsional, [isLoading] menampilkan spinner.
+/// Jika [onTap] null, tombol tampil abu-abu dan tidak bisa diklik.
 class TugasPrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onTap;
@@ -19,6 +20,17 @@ class TugasPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDisabled = onTap == null && !isLoading;
+
+    final Color background;
+    if (isDisabled) {
+      background = Colors.grey.shade400;
+    } else if (isLoading) {
+      background = AppColors.Tangerine.withOpacity(0.65);
+    } else {
+      background = AppColors.Tangerine;
+    }
+
     return GestureDetector(
       onTap: isLoading ? null : onTap,
       child: AnimatedContainer(
@@ -26,9 +38,7 @@ class TugasPrimaryButton extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
-          color: isLoading
-              ? AppColors.Tangerine.withOpacity(0.65)
-              : AppColors.Tangerine,
+          color: background,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.black, width: 1),
         ),

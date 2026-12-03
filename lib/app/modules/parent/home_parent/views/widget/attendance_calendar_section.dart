@@ -6,6 +6,7 @@ import 'package:monisa/app/modules/parent/home_parent/controllers/home_parent_co
 import 'package:monisa/app/modules/parent/main_parent/controllers/main_parent_controller.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 class AttendanceCalendarSection extends StatelessWidget {
   final HomeParentController controller;
@@ -268,108 +269,142 @@ class AttendanceCalendarSection extends StatelessWidget {
     );
   }
 
-  Widget _buildTodayDetail() {
+    Widget _buildTodayDetail() {
     return Obx(() {
       final detail = controller.homeData.value?.latestAttendance;
       if (detail == null) return const SizedBox.shrink();
- 
+
+      final url = detail.lampiran.isEmpty
+          ? null
+          : resolveFileUrl(detail.lampiran.first);
+
+      final status = detail.status == StatusPresensi.none
+          ? '-'
+          : detail.status.name[0].toUpperCase() +
+              detail.status.name.substring(1);
+
+      const side = BorderSide(color: AppColors.black, width: 1);
+
       return Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
           color: AppColors.white,
           borderRadius: BorderRadius.only(
             bottomLeft: Radius.circular(16),
-            bottomRight: Radius.circular(16)
+            bottomRight: Radius.circular(16),
           ),
-          border: Border(
-            bottom: BorderSide(color: AppColors.black,width: 1),
-            left: BorderSide(color: AppColors.black,width: 1),
-            right: BorderSide(color: AppColors.black,width: 1),
-          )
+          border: Border(bottom: side, left: side, right: side),
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Column(
-              children: [
-                Container(
-                  width: 60,
-                  padding: const EdgeInsets.symmetric(vertical: 7),
-                  decoration: BoxDecoration(
-                    color: AppColors.Tangerine,
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(10),
-                      topRight: Radius.circular(10),
-                    ),
-                    border: Border(
-                      top: BorderSide(color: AppColors.black,width: 1),
-                      right: BorderSide(color: AppColors.black,width: 1),
-                      left: BorderSide(color: AppColors.black,width: 1),
-                      bottom: BorderSide(color: AppColors.black,width: 1),
-                    )
-                  ),
-                ),
-                Container(
-                  width: 60,
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(10),
-                      bottomRight: Radius.circular(10),
-                    ),
-                    border: Border(
-                      bottom: BorderSide(color: AppColors.black,width: 1),
-                      right: BorderSide(color: AppColors.black,width: 1),
-                      left: BorderSide(color: AppColors.black,width: 1),
-                    )
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        '${detail.date.day}',
-                        style: AppText.Header2,
-                      ),
-                      Text(DateFormat('MMM', 'id_ID').format(detail.date), style: AppText.Body2),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(width: 12),
+            _buildDateBox(detail.date),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${detail.time} WIB', style: AppText.SubHeader_SemiBold),
+                  Text(
+                    '${detail.time} WIB',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.SubHeader_SemiBold,
+                  ),
                   const SizedBox(height: 4),
-                  Text('Keterangan: ${detail.keterangan}', style: AppText.Body2),
+                  Text(
+                    'Keterangan: $status',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.Body1_Regular,
+                  ),
                   const SizedBox(height: 4),
-                  Row(
-                    children: [
-                      const Icon(Icons.attach_file, size: 14, color: AppColors.black),
-                      const SizedBox(width: 4),
-                      Text('${detail.lampiranCount} Lampiran', style: AppText.Body2),
-                    ],
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: url == null ? null : () => _openLampiran(url),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.attach_file,
+                            size: 16, color: AppColors.black),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            '${detail.lampiranCount} Lampiran',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.Body2,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
-            if (detail.lampiran.isNotEmpty)
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Image.network(
-                  detail.lampiran.first,
+            if (url != null) ...[
+              const SizedBox(width: 12),
+              GestureDetector(
+                onTap: () => _openLampiran(url),
+                child: Container(
                   width: 97,
                   height: 82,
-                  fit: BoxFit.cover,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  foregroundDecoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.black, width: 1),
+                  ),
+                  child: Image.network(
+                    url,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, error, __) {
+                      debugPrint('Gagal memuat lampiran: $url -> $error');
+                      return const Center(
+                        child: Icon(Icons.insert_drive_file, size: 32),
+                      );
+                    },
+                  ),
                 ),
               ),
+            ],
           ],
         ),
       );
     });
   }
+
+  Widget _buildDateBox(DateTime date) {
+    return Container(
+      width: 60,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.black, width: 1),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(height: 15, color: AppColors.Tangerine),
+          const Divider(height: 1, thickness: 1, color: AppColors.black),
+          const SizedBox(height: 6),
+          Text('${date.day}', style: AppText.Header2),
+          Text(DateFormat('MMM', 'id_ID').format(date), style: AppText.Body2),
+          const SizedBox(height: 6),
+        ],
+      ),
+    );
+  }
+
+  void _openLampiran(String url) {
+    final segments = Uri.parse(url).pathSegments;
+    openFileExternally(
+      url,
+      fileName: segments.isEmpty ? 'lampiran' : segments.last,
+    );
+  }
+
 }
 
 extension _FirstWhereOrNullExt<T> on List<T> {

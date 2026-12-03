@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:monisa/app/modules/teacher/kelas/quiz/quiz_submission_detail/views/widgets/quiz_image_preview.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
@@ -153,17 +154,12 @@ class _QuestionBody extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          Text(q.question, style: AppText.SubHeader_SemiBold),
           if (q.image != null && q.image!.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: Image.network(
-                q.image!,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-              ),
-            ),
+            QuizImagePreview(path: q.image!, maxHeight: 150),
+            const SizedBox(height: 16),
           ],
+          const SizedBox(height: 20),
+          Text(q.question, style: AppText.SubHeader_SemiBold),
           const SizedBox(height: 20),
           if (q.type == 'essay')
             QuizEssayAnswer(answer: q.essayAnswer)

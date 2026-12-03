@@ -17,6 +17,7 @@ class MainParentBinding extends Bindings {
     );
     Get.lazyPut<ClassParentController>(
       () => ClassParentController(),
+      fenix: true,
     );
     Get.lazyPut<PresensiParentController>(
       () => PresensiParentController(),

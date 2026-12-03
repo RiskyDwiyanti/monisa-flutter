@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:monisa/app/data/services/presensi_service.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 class RekapKehadiran {
   final int hadir;
@@ -33,10 +34,11 @@ class PresensiController extends GetxController {
   // Info presensi terkini
   final hariIni = ''.obs;
   final tanggalHariIni = ''.obs;
-  final lokasiKelas = '-'.obs;
-  final waktuMasuk = '--:--:--'.obs;
+  final lokasiKelas = 'Belum Presensi'.obs;
+  final waktuMasuk = 'Belum Presensi'.obs;
   final keterangan = '-'.obs;
   final jumlahLampiran = 0.obs;
+  final lampiranUrl = ''.obs;
   final sudahPresensi = false.obs;
 
   static const _hari = [
@@ -118,17 +120,41 @@ class PresensiController extends GetxController {
         sudahPresensi.value = true;
         waktuMasuk.value = today['jam']?.toString() ?? '--:--:--';
         keterangan.value = _capitalize(today['status']?.toString() ?? '');
-        jumlahLampiran.value =
-            (today['lampiran_url'] ?? today['lampiran']) != null ? 1 : 0;
+        lampiranUrl.value = _parseLampiran(today);
+        jumlahLampiran.value = (today['lampiran_url'] ?? today['lampiran']) != null ? 1 : 0;
       } else {
         sudahPresensi.value = false;
         waktuMasuk.value = '--:--:--';
         keterangan.value = '-';
+        lampiranUrl.value = '';
         jumlahLampiran.value = 0;
       }
     } catch (e) {
       print('fetchToday error: $e');
     }
+  }
+
+    /// Ambil URL lampiran. Mendukung URL penuh maupun path storage Laravel.
+  String _parseLampiran(Map item) {
+    var raw = (item['lampiran_url'] ?? item['lampiran'])?.toString().trim() ?? '';
+    if (raw.isEmpty) return '';
+
+    if (!raw.startsWith('http') && !raw.startsWith('/')) {
+      raw = raw.startsWith('storage/') ? '/$raw' : '/storage/$raw';
+    }
+    return resolveFileUrl(raw);
+  }
+
+  /// Buka lampiran presensi di luar aplikasi.
+  Future<void> openLampiran() async {
+    final url = lampiranUrl.value;
+    if (url.isEmpty) return;
+
+    final segments = Uri.tryParse(url)?.pathSegments ?? const <String>[];
+    await openFileExternally(
+      url,
+      fileName: segments.isNotEmpty ? segments.last : 'lampiran',
+    );
   }
 
   Future<void> fetchAttendance(int year, int month) async {

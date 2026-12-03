@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 
 import 'package:get/get.dart';
 import 'package:monisa/app/modules/parent/widget/parent_detail_widgets.dart';
+import 'package:monisa/app/modules/teacher/kelas/quiz/quiz_submission_detail/views/widgets/quiz_image_preview.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
 
@@ -119,17 +120,12 @@ class ParentQuizDetailView extends GetView<ParentQuizDetailController> {
                   ],
                 ),
                 const SizedBox(height: 20),
-                Text(q.question, style: AppText.SubHeader_SemiBold),
                 if (q.image != null && q.image!.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      q.image!,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  ),
+                  QuizImagePreview(path: q.image!),
+                  const SizedBox(height: 16),
                 ],
+                const SizedBox(height: 20),
+                Text(q.question, style: AppText.SubHeader_SemiBold),
                 const SizedBox(height: 20),
                 if (q.isEssay)
                   _buildEssayAnswer(q)
@@ -190,14 +186,7 @@ class ParentQuizDetailView extends GetView<ParentQuizDetailController> {
                 Text(o.text, style: AppText.Body1_SemiBold.copyWith(color: fg)),
                 if (o.image != null && o.image!.isNotEmpty) ...[
                   const SizedBox(height: 8),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      o.image!,
-                      height: 100,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  ),
+                  QuizImagePreview(path: o.image!, maxHeight: 150),
                 ],
               ],
             ),

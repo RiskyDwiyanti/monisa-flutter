@@ -4,8 +4,10 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:monisa/app/modules/teacher/kelas/class_info/views/widget/info_widgets.dart';
 import 'package:monisa/app/modules/teacher/kelas/tugas/assignment_submission_detail/views/widgets/grade_score_dialog.dart';
+import 'package:monisa/app/modules/teacher/kelas/tugas/assignment_submission_detail/views/widgets/review_assignment_score_dialog.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 import '../controllers/assignment_submission_detail_controller.dart';
 
@@ -81,10 +83,10 @@ class AssignmentSubmissionDetailView
                     borderRadius: BorderRadius.circular(50),
                     border: Border.all(color: AppColors.black, width: 1),
                   ),
-                  child: Text(
-                    '${submission.score ?? '-'}/${controller.maxScore}',
-                    style: AppText.Body2,
-                  ),
+                  child: Obx(() => Text(
+                        '${controller.score.value ?? '-'}/${controller.maxScore}',
+                        style: AppText.Body2,
+                      )),
                 ),
               ],
             ),
@@ -139,9 +141,13 @@ class AssignmentSubmissionDetailView
     );
   }
 
-  bool _isImageFile(String name) {
-    final lower = name.toLowerCase();
-    return lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png');
+  bool _isImageFile(String value) {
+    final lower = value.toLowerCase().split('?').first;
+    return lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.png') ||
+        lower.endsWith('.gif') ||
+        lower.endsWith('.webp');
   }
 
   Widget _buildFilesCard(submission) {
@@ -162,37 +168,59 @@ class AssignmentSubmissionDetailView
           spacing: spacing,
           runSpacing: spacing,
           children: submission.files.map<Widget>((file) {
-            final isImage = _isImageFile(file.originalName) || _isImageFile(file.url);
+            final String name = file.originalName.toString();
+            final String url = resolveFileUrl(file.url.toString());
+            final isImage = _isImageFile(name) || _isImageFile(url);
 
-            return SizedBox(
-              width: tileWidth,
-              child: Column(
-                children: [
-                  Container(
-                    width: tileWidth,
-                    height: tileHeight,
-                    clipBehavior: Clip.hardEdge,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.black, width: 1),
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => openFileExternally(url, fileName: name),
+              child: SizedBox(
+                width: tileWidth,
+                child: Column(
+                  children: [
+                    Container(
+                      width: tileWidth,
+                      height: tileHeight,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      foregroundDecoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.black, width: 1),
+                      ),
+                      child: isImage && url.isNotEmpty
+                          ? IgnorePointer(
+                              child: Image.network(
+                                url,
+                                fit: BoxFit.cover,
+                                webHtmlElementStrategy:
+                                    WebHtmlElementStrategy.prefer,
+                                loadingBuilder: (_, child, progress) =>
+                                    progress == null
+                                        ? child
+                                        : const Center(
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                            ),
+                                          ),
+                                errorBuilder: (_, __, ___) =>
+                                    _filePlaceholder(name),
+                              ),
+                            )
+                          : _filePlaceholder(name),
                     ),
-                    child: isImage && file.url.isNotEmpty
-                        ? Image.network(
-                            file.url,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => _filePlaceholder(),
-                          )
-                        : _filePlaceholder(),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    file.originalName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: AppText.Body2,
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppText.Body2,
+                    ),
+                  ],
+                ),
               ),
             );
           }).toList(),
@@ -201,14 +229,28 @@ class AssignmentSubmissionDetailView
     );
   }
 
-  Widget _filePlaceholder() {
+  Widget _filePlaceholder(String name) {
+    final dot = name.lastIndexOf('.');
+    final ext = dot != -1 && dot < name.length - 1
+        ? name.substring(dot + 1).toUpperCase()
+        : 'FILE';
+
     return Container(
       color: AppColors.black.withOpacity(0.03),
-      child: const Center(child: Icon(Icons.insert_drive_file, size: 28)),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.insert_drive_file, size: 32),
+            const SizedBox(height: 4),
+            Text(ext, style: AppText.Body1_SemiBold),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildGradeButton(BuildContext context) {
+    Widget _buildGradeButton(BuildContext context) {
     return Obx(() {
       final isGraded = controller.score.value != null;
 
@@ -216,33 +258,24 @@ class AssignmentSubmissionDetailView
         width: double.infinity,
         height: 52,
         child: ElevatedButton(
-          onPressed: isGraded
-              ? null
-              : () => showGradeScoreDialog(context, controller),
+          onPressed: () => isGraded
+              ? showReviewAssignmentScoreDialog(controller)
+              : showGradeScoreDialog(context, controller),
           style: ElevatedButton.styleFrom(
             elevation: 0,
             backgroundColor: AppColors.Tangerine,
-            disabledBackgroundColor: AppColors.black.withOpacity(0.08),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(50),
-              side: BorderSide(
-                color: isGraded
-                    ? AppColors.black.withOpacity(0.2)
-                    : AppColors.black,
-                width: 1,
-              ),
+              side: const BorderSide(color: AppColors.black, width: 1),
             ),
           ),
           child: Text(
-            isGraded ? 'Sudah dinilai' : 'Nilai tugas',
-            style: AppText.Body1_SemiBold.copyWith(
-              color: isGraded
-                  ? AppColors.black.withOpacity(0.4)
-                  : AppColors.white,
-            ),
+            isGraded ? 'Tinjau ulang skor' : 'Nilai tugas',
+            style: AppText.Body1_SemiBold.copyWith(color: AppColors.white),
           ),
         ),
       );
     });
   }
+
 }

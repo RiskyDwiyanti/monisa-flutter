@@ -81,6 +81,26 @@ class AssignmentSubmissionDetailController extends GetxController {
     }
   }
 
+  /// Simpan skor hasil tinjau ulang. Mengembalikan null jika berhasil, atau pesan error jika gagal.
+  Future<String?> saveReviewedScore(int value) async {
+    try {
+      final result = await _service.gradeSubmission(
+        classId: classId,
+        assignmentId: assignmentId,
+        submissionId: submission.id,
+        score: value,
+      );
+
+      if (result['success'] == true) {
+        score.value = value;
+        return null;
+      }
+      return _errorText(result);
+    } catch (_) {
+      return 'Gagal menyimpan nilai.';
+    }
+  }
+
   /// Pesan error API, termasuk error validasi pertama kalau ada.
   String _errorText(Map<String, dynamic> result) {
     final errors = result['errors'];

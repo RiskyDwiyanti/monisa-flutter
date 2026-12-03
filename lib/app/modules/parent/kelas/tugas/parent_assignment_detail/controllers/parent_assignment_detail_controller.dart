@@ -1,8 +1,7 @@
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:monisa/app/config/api_config.dart';
 import 'package:monisa/app/data/services/parent/parent_content_service.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 int _toInt(dynamic v) => int.tryParse(v?.toString() ?? '') ?? 0;
 
@@ -12,11 +11,6 @@ DateTime? _parseDate(dynamic v) =>
 String _fmtPoint(num? n) {
   if (n == null) return '-';
   return n % 1 == 0 ? n.toInt().toString() : n.toStringAsFixed(1);
-}
-
-String _absoluteUrl(String url) {
-  if (url.isEmpty) return url;
-  return Uri.parse(ApiConfig.baseUrl).resolve(url).toString();
 }
 
 // ===== MODEL =====
@@ -31,7 +25,7 @@ class ParentFileItem {
   factory ParentFileItem.fromJson(Map<String, dynamic> json) => ParentFileItem(
         id: _toInt(json['id']),
         name: (json['original_name'] ?? 'File').toString(),
-        url: _absoluteUrl((json['url'] ?? '').toString()),
+        url: resolveFileUrl((json['url'] ?? '').toString()),
         mimeType: json['mime_type']?.toString(),
       );
 
@@ -164,10 +158,14 @@ class ParentAssignmentDetailController extends GetxController {
   }
 
   Future<void> openFile(ParentFileItem file) async {
-    if (file.url.isEmpty) return;
+    var name = file.name;
+    final ext = file.extension;
 
-    final ok = await launchUrl(Uri.parse(file.url), mode: LaunchMode.externalApplication);
-    if (!ok) Get.snackbar('Gagal', 'File tidak dapat dibuka.');
+    if (ext.isNotEmpty && !name.toLowerCase().endsWith('.$ext')) {
+      name = '$name.$ext';
+    }
+
+    await openFileExternally(file.url, fileName: name);
   }
 
   @override

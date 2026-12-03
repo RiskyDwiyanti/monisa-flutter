@@ -6,6 +6,7 @@ import 'package:monisa/app/data/services/home_service.dart';
 import 'package:monisa/app/modules/student/beranda/home/controllers/home_controller.dart'
     show StudentTask;
 import 'package:monisa/app/routes/app_pages.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 enum StatusPresensi { hadir, izin, sakit, alpha, libur, none }
 
@@ -68,10 +69,21 @@ class LatestAttendanceModel {
   }
 
   static List<String> _lampiranFromJson(dynamic value) {
-    if (value == null) return [];
-    if (value is List) return value.map((e) => e.toString()).toList();
-    if (value is String && value.isNotEmpty) return [value];
-    return [];
+    final items = value is List ? value : [value];
+
+    return items
+        .map((e) {
+          // Mendukung string maupun objek {url: ...}
+          var raw = (e is Map ? e['url'] : e)?.toString().trim() ?? '';
+          if (raw.isEmpty) return '';
+
+          if (!raw.startsWith('http') && !raw.startsWith('/')) {
+            raw = raw.startsWith('storage/') ? '/$raw' : '/storage/$raw';
+          }
+          return resolveFileUrl(raw);
+        })
+        .where((url) => url.isNotEmpty)
+        .toList();
   }
 }
 

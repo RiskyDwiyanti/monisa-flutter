@@ -137,22 +137,17 @@ class StudentQuizView extends GetView<StudentQuizController> {
             ),
           ),
           const Divider(height: 1, color: AppColors.black),
-          Padding(
+                    Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(q.question, style: AppText.Body1_SemiBold),
-                if (q.image != null && q.image!.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.network(
-                      q.image!,
-                      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                    ),
-                  ),
+                // Gambar tampil sebelum teks soal
+                if (q.image != null) ...[
+                  _buildImagePreview(q.image!),
+                  const SizedBox(height: 16),
                 ],
+                Text(q.question, style: AppText.Body1_SemiBold),
                 const SizedBox(height: 24),
                 if (q.isEssay)
                   _buildEssayField(q)
@@ -241,6 +236,84 @@ class StudentQuizView extends GetView<StudentQuizController> {
         border: border,
         enabledBorder: border,
         focusedBorder: border,
+      ),
+    );
+  }
+
+    // ============== PREVIEW GAMBAR ==============
+  Widget _buildImagePreview(String url) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _showFullImage(url),
+      child: Container(
+        width: double.infinity,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        foregroundDecoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.black, width: 1),
+        ),
+        child: IgnorePointer(
+          child: Image.network(
+            url,
+            key: ValueKey(url),
+            width: double.infinity,
+            fit: BoxFit.fitWidth, // tinggi mengikuti rasio gambar
+            webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+            loadingBuilder: (_, child, progress) => progress == null
+                ? child
+                : const SizedBox(
+                    height: 160,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+            errorBuilder: (_, error, __) {
+              debugPrint('Gagal memuat gambar: $url -> $error');
+              return SizedBox(
+                height: 120,
+                child: Center(
+                  child: Text('Gambar gagal dimuat', style: AppText.Body2),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showFullImage(String url) {
+    Get.dialog(
+      Dialog.fullscreen(
+        backgroundColor: Colors.black,
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  onPressed: () => Get.back(),
+                  icon: const Icon(Icons.close, color: Colors.white),
+                ),
+              ),
+              Expanded(
+                child: InteractiveViewer(
+                  maxScale: 4,
+                  child: SizedBox.expand(
+                    child: IgnorePointer(
+                      child: Image.network(
+                        url,
+                        fit: BoxFit.contain,
+                        webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

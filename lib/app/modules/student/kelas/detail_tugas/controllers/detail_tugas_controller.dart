@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:monisa/app/config/api_config.dart';
 import 'package:monisa/app/data/services/student/student_assignment_service.dart';
 import 'package:monisa/app/data/services/student/student_quiz_service.dart';
 import 'package:monisa/app/modules/teacher/kelas/class_info/views/widget/info_widgets.dart';
 import 'package:monisa/app/routes/app_pages.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 int _toInt(dynamic v) => int.tryParse(v?.toString() ?? '') ?? 0;
 
-DateTime? _parseDate(dynamic v) =>
-    v == null ? null : DateTime.tryParse(v.toString())?.toLocal();
+DateTime? _parseDate(dynamic v) => v == null ? null : DateTime.tryParse(v.toString())?.toLocal();
 
-String? _fmtDate(DateTime? d) =>
-    d == null ? null : DateFormat('d MMMM yyyy', 'id_ID').format(d);
+String? _fmtDate(DateTime? d) => d == null ? null : DateFormat('d MMMM yyyy', 'id_ID').format(d);
+
+String? _fmtDeadline(DateTime? d) => d == null ? null : DateFormat('d MMMM yyyy, HH.mm', 'id_ID').format(d);
 
 String formatPoint(num? n) {
   if (n == null) return '-';
@@ -26,22 +25,36 @@ class TugasFile {
   final int id;
   final String name;
   final String url;
+  final String? mimeType;
 
-  TugasFile({required this.id, required this.name, required this.url});
+  TugasFile({required this.id, required this.name, required this.url, this.mimeType});
 
   factory TugasFile.fromJson(Map<String, dynamic> json) => TugasFile(
         id: _toInt(json['id']),
         name: (json['original_name'] ?? 'File').toString(),
-        url: _absoluteUrl((json['url'] ?? '').toString()),
+        url: resolveFileUrl((json['url'] ?? '').toString()),
+        mimeType: json['mime_type']?.toString(),
       );
+
+  String get extension {
+    for (final source in [name, Uri.tryParse(url)?.path ?? '']) {
+      final dot = source.lastIndexOf('.');
+      if (dot != -1 && dot < source.length - 1) {
+        return source.substring(dot + 1).toLowerCase();
+      }
+    }
+    return '';
+  }
+
+  bool get isImage =>
+      (mimeType ?? '').startsWith('image/') ||
+      const ['jpg', 'jpeg', 'png', 'gif', 'webp'].contains(extension);
 }
 
-/// Ubah path relatif (/storage/...) menjadi URL penuh.
-/// URL yang sudah absolut (http/https) dibiarkan apa adanya.
-String _absoluteUrl(String url) {
-  if (url.isEmpty) return url;
-  return Uri.parse(ApiConfig.baseUrl).resolve(url).toString();
-}
+List<TugasFile> _parseFiles(dynamic v) => (v is List ? v : const [])
+    .whereType<Map>()
+    .map((e) => TugasFile.fromJson(Map<String, dynamic>.from(e)))
+    .toList();
 
 class TugasSubmission {
   final int id;
@@ -90,6 +103,7 @@ class TugasDetail {
   final DateTime? deadline;
   final num? maxScore;
   final TugasSubmission? submission;
+  final List<TugasFile> files;
 
   TugasDetail({
     required this.id,
@@ -105,9 +119,12 @@ class TugasDetail {
     this.deadline,
     this.maxScore,
     this.submission,
+    this.files = const [],
   });
 
   bool get isQuiz => type == 'quiz' || type == 'quizzes';
+
+  bool get isCompleted => submission != null;
 
   bool get isPastDeadline => deadline != null && DateTime.now().isAfter(deadline!);
 
@@ -117,8 +134,19 @@ class TugasDetail {
     return s.isGraded ? 'Dinilai' : 'Dikumpulkan';
   }
 
-  String get scoreLabel =>
-      '${formatPoint(submission?.score)}/${formatPoint(maxScore ?? 100)}';
+  String get scoreLabel => '${formatPoint(submission?.score)}/${formatPoint(maxScore ?? 100)}';
+}
+
+/// Ambil data pengerjaan kuis. Pengerjaan yang baru dimulai belum dihitung selesai.
+TugasSubmission? _parseQuizSubmission(Map<String, dynamic> json) {
+  if (json['submitted_at'] == null) return null;
+
+  return TugasSubmission(
+    id: _toInt(json['attempt_id']),
+    status: json['is_graded'] == true ? 'graded' : 'submitted',
+    score: num.tryParse(json['score']?.toString() ?? ''),
+    submittedAt: _parseDate(json['submitted_at']),
+  );
 }
 
 class DetailTugasController extends GetxController {
@@ -181,7 +209,7 @@ class DetailTugasController extends GetxController {
 
           // Toleransi kalau API kuis membungkus data di dalam key "quiz".
           if (isQuiz && data['quiz'] is Map) {
-            data = Map<String, dynamic>.from(data['quiz'] as Map);
+            data = {...data, ...Map<String, dynamic>.from(data['quiz'] as Map)};
           }
 
           detail.value = isQuiz ? _fromQuiz(data) : _fromAssignment(data);
@@ -217,11 +245,12 @@ class DetailTugasController extends GetxController {
       type: 'assignment',
       title: (json['title'] ?? _argTitle).toString().trim(),
       description: (json['description'] ?? '').toString().trim(),
+      files: _parseFiles(json['files']),
       teacherName: (teacher['name'] ?? _argTeacherName).toString(),
       teacherAvatarUrl: (teacher['photo'] ?? _argTeacherAvatar).toString(),
       avatarColor: avatarColor,
       uploadedLabel: _fmtDate(_parseDate(json['created_at'])) ?? _argUploaded,
-      deadlineLabel: _fmtDate(deadline),
+      deadlineLabel: _fmtDeadline(deadline),
       deadline: deadline,
       maxScore: num.tryParse(json['max_score']?.toString() ?? ''),
       submission: json['submission'] is Map
@@ -251,30 +280,47 @@ class DetailTugasController extends GetxController {
       type: 'quiz',
       title: (json['title'] ?? _argTitle).toString().trim(),
       description: (json['description'] ?? _argDescription).toString().trim(),
+      files: _parseFiles(json['files']),
       teacherName: _argTeacherName,
       teacherAvatarUrl: _argTeacherAvatar,
       avatarColor: avatarColor,
       uploadedLabel: _fmtDate(_parseDate(json['created_at'])) ?? _argUploaded,
-      deadlineLabel: _fmtDate(deadline) ?? _argDeadline,
+      deadlineLabel: _fmtDeadline(deadline) ?? _argDeadline,
       deadline: deadline,
       maxScore: num.tryParse(json['total_score']?.toString() ?? ''),
+      submission: _parseQuizSubmission(json),
     );
   }
 
+  final justSubmitted = false.obs;
+
+  bool get isQuizDone => justSubmitted.value || (detail.value?.isCompleted ?? false);
+
   Future<void> onKerjakan() async {
+    if (isQuizDone) return;
+
     final result = await Get.toNamed(Routes.STUDENT_QUIZ, arguments: {
       'classId': classId,
       'quizId': itemId,
     });
 
-    if (result == true) fetchDetail(); // muat ulang setelah kuis dikumpulkan
+    if (result == true) {
+      justSubmitted.value = true; // langsung kunci tombol
+      fetchDetail();
+    }
   }
 
-  Future<void> openFile(String url) async {
-    if (url.isEmpty) return;
+  Future<void> openFile(TugasFile file) async {
+    var name = file.name;
 
-    final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ok) Get.snackbar('Gagal', 'File tidak dapat dibuka.');
+    // Kalau nama asli tidak punya ekstensi, ambil dari URL.
+    if (!name.contains('.')) {
+      final last = Uri.tryParse(file.url)?.pathSegments.lastOrNull ?? '';
+      final dot = last.lastIndexOf('.');
+      if (dot != -1) name = '$name${last.substring(dot)}';
+    }
+
+    await openFileExternally(file.url, fileName: name);
   }
 
   @override

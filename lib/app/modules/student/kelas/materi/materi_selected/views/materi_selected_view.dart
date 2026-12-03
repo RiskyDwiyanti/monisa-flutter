@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:monisa/app/theme/app_colors.dart';
 import 'package:monisa/app/theme/app_text.dart';
+import 'package:monisa/app/utils/file_launcher.dart';
 
 import '../controllers/materi_selected_controller.dart';
 
@@ -197,7 +198,7 @@ class MateriSelectedView extends GetView<MateriSelectedController> {
                     ),
                     child: (file.isImage && file.url.isNotEmpty)
                         ? Image.network(
-                            file.url,
+                            resolveFileUrl(file.url),
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => _buildDocLogo(file),
                           )

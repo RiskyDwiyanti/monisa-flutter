@@ -10,11 +10,13 @@ import '../../controllers/detail_tugas_controller.dart';
 class TugasMainCard extends StatelessWidget {
   final TugasDetail detail;
   final Animation<double> guruFade;
+  final ValueChanged<TugasFile> onOpenFile;
 
   const TugasMainCard({
     super.key,
     required this.detail,
     required this.guruFade,
+    required this.onOpenFile,
   });
 
   @override
@@ -46,6 +48,10 @@ class TugasMainCard extends StatelessWidget {
             child: _DashedDivider(),
           ),
           _MetaSection(detail: detail),
+          if (detail.files.isNotEmpty) ...[
+            const _DashedDivider(),
+            _FileGrid(files: detail.files, onOpenFile: onOpenFile),
+          ],
         ],
       ),
     );
@@ -234,5 +240,102 @@ class _DashedDivider extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+// ============== LAMPIRAN FILE ==============
+class _FileGrid extends StatelessWidget {
+  final List<TugasFile> files;
+  final ValueChanged<TugasFile> onOpenFile;
+
+  const _FileGrid({required this.files, required this.onOpenFile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(23, 24, 23, 24),
+      child: LayoutBuilder(builder: (context, constraints) {
+        const spacing = 12.0;
+        final width = (constraints.maxWidth - spacing) / 2;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: 16,
+          children: files
+              .map((f) => SizedBox(
+                    width: width,
+                    child: _FileThumb(file: f, onTap: () => onOpenFile(f)),
+                  ))
+              .toList(),
+        );
+      }),
+    );
+  }
+}
+
+class _FileThumb extends StatelessWidget {
+  final TugasFile file;
+  final VoidCallback onTap;
+
+  const _FileThumb({required this.file, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            height: 100,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+            ),
+            foregroundDecoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.black, width: 1),
+            ),
+            child: file.isImage && file.url.isNotEmpty
+                ? Image.network(
+                    file.url,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => _placeholder(),
+                  )
+                : _placeholder(),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            file.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: AppText.Body1_Regular,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _placeholder() {
+    final (color, label) = switch (file.extension) {
+      'pdf' => (const Color(0xFFD32F2F), 'PDF'),
+      'doc' || 'docx' => (const Color(0xFF1976D2), 'DOC'),
+      'xls' || 'xlsx' || 'csv' => (const Color(0xFF2E7D32), 'XLS'),
+      'ppt' || 'pptx' => (const Color(0xFFE65100), 'PPT'),
+      _ => (const Color(0xFF616161), 'FILE'),
+    };
+
+    return Container(
+      color: color.withOpacity(0.08),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.insert_drive_file, size: 40, color: color),
+          Text(label, style: AppText.Body1_SemiBold.copyWith(color: color)),
+        ],
+      ),
+    );
   }
 }

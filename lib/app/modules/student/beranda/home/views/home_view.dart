@@ -36,19 +36,23 @@ class HomeView extends GetView<HomeController> {
                     ),
                   ),
                 ),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(0, 0, 20, 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: 20),
-                      _buildDaftarTugas(),
-                      const SizedBox(height: 24),
-                      _buildPresensi(),
-                      const SizedBox(height: 24),
-                      _buildKalenderKehadiran(),
-                      const SizedBox(height: 20),
-                    ],
+                child: RefreshIndicator(
+                  onRefresh: () => controller.fetchHomeData(silent: true),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(0, 0, 20, 20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 20),
+                        _buildDaftarTugas(),
+                        const SizedBox(height: 24),
+                        _buildPresensi(),
+                        const SizedBox(height: 24),
+                        _buildKalenderKehadiran(),
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -171,12 +175,10 @@ class HomeView extends GetView<HomeController> {
                 final t = tasks[i];
 
                 return GestureDetector(
-                  onTap: () {
-                    Get.toNamed(
+                  onTap: () => controller.openAndRefresh(
                       Routes.DETAIL_TUGAS,
                       arguments: t.toDetailArguments(),
-                    )?.then((_) => controller.fetchHomeData(silent: true));
-                  },
+                  ),
                   child: TugasCard(
                     title: t.title,
                     subject: t.subjectName,
